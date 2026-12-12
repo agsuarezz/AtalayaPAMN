@@ -48,10 +48,21 @@ Documento vivo de verificación funcional, criptográfica, de accesibilidad y en
 | **UT-15** | `BiometricAuthUseCasesTest` | `KeystoreManager`, `VaultMetaRepository` y `VaultSessionManager` | Preparar/completar registro, desbloquear, invalidar clave y desactivar | Enuelve/desenvuelve `DEK`; ante `KeyInvalidatedException` borra clave y metadato; `LockVaultUseCase` cierra sesión | Pasado (6/6) |
 | **UT-16** | `AuthViewModelTest` | Casos de uso mockeados + Turbine + `StandardTestDispatcher` | Flujos de setup, error de carga, cancelación biométrica, invalidación, lockout y desbloqueo | Emite `Loading -> Success/Error` y eventos `LaunchBiometricPrompt` / `NavigateToVault` limpiando contraseñas tras éxito | Pasado (9/9) |
 
+### Paso 5 — CRUD de credenciales, búsqueda/filtros y portapapeles seguro
+| ID | Caso | Condición | Acción | Resultado esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **UT-17** | `DefaultSecureClipboardManagerTest` | `FakeClipboardBackend` + `StandardTestDispatcher` | Copiar sensible, avanzar 29.999 ms y 1 ms, simular copia externa, reiniciar timer y limpiar | Marca `sensitive = true`, borra exactamente a los 30 s si no cambió, respeta texto ajeno y `clearClipboard` cancela timer | Pasado (5/5) |
+| **UT-18** | `ObserveFilteredCredentialsUseCaseTest` | Lista de 3 credenciales en distintas categorías | Buscar por título/usuario/URL/notas/contraseña y filtrar por categoría | Coincidencia case-insensitive en campos no secretos; nunca busca en `password` | Pasado (3/3) |
+| **UT-19** | `VaultCrudUseCasesTest` | `VaultRepository` mockeado | Validar, guardar, consultar por ID, eliminar y simular `VaultLockedException` | Recorta campos salvo `password`, conserva `createdAt` al editar y mapea bloqueo/errores | Pasado (4/4) |
+| **UT-20** | `VaultListViewModelTest` | `VaultRepository`, `SecureClipboardManager` y `VaultSessionManager` | Filtrar por categoría y búsqueda, copiar contraseña, bloquear bóveda y simular fallo de BD | Emite `Loading -> Success/Error`, muestra aviso de 30 s y al bloquear limpia portapapeles y sesión | Pasado (3/3) |
+| **UT-21** | `CredentialDetailViewModelTest` | `SavedStateHandle` con ID existente e inexistente | Cargar, mostrar/ocultar contraseña, copiar sensible, confirmar borrado | Alterna visibilidad, copia con `copySensitive`, elimina tras confirmación y maneja `NotFound` | Pasado (2/2) |
+| **UT-22** | `CredentialFormViewModelTest` | Modo creación (`-1L`) y modo edición (`8L`) | Validar campos vacíos, evaluar fortaleza, precargar y guardar | Muestra errores por campo, calcula fortaleza en vivo y conserva `createdAt` al editar | Pasado (2/2) |
+
 ### Pruebas de interfaz Compose (`androidTest`, compilación verificada con `compileDebugAndroidTestKotlin`)
 | ID | Caso | Condición | Acción | Resultado esperado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **IT-01** | `AuthScreenTest` | `AuthScreenContent` en modo Setup, Unlock (con/sin biometría) y Error | Renderizar y pulsar acciones con `createComposeRule()` | Muestra campos/fortaleza/opción biométrica, oculta botón biométrico si no disponible y dispara callbacks | Compilado (pendiente ejecución en dispositivo/emulador) |
+| **IT-02** | `VaultScreensTest` | `VaultListScreenContent`, `CredentialDetailScreenContent` y `CredentialFormScreenContent` | Renderizar lista, detalle con diálogo de borrado y formulario de alta | Muestra credenciales, máscara de contraseña, diálogo de confirmación y dispara callbacks accesibles | Compilado (pendiente ejecución en dispositivo/emulador) |
 
 ---
 

@@ -80,13 +80,94 @@
     <string name="auth_error_biometric_hardware">[ERROR] No se pudo completar la operación biométrica. Usa tu contraseña maestra.</string>
     <string name="auth_error_no_fragment_activity">[ERROR] El contexto actual no soporta el diálogo biométrico.</string>
 
-    <!-- Pantalla Bóveda (esqueleto) -->
+    <!-- Categorías de credenciales -->
+    <string name="category_all">Todas</string>
+    <string name="category_general">General</string>
+    <string name="category_social">Redes sociales</string>
+    <string name="category_banking">Banca</string>
+    <string name="category_work">Trabajo</string>
+    <string name="category_email">Correo</string>
+    <string name="category_wifi">Wi-Fi</string>
+    <string name="category_other">Otros</string>
+
+    <!-- Pantalla Bóveda (Lista, búsqueda y filtros) -->
     <string name="vault_title">Bóveda local</string>
-    <string name="vault_status_ready">[OK] Sesión local activa en modo esqueleto.</string>
-    <string name="vault_empty_notice">Aquí se listarán tus credenciales cifradas con búsqueda y filtros por categoría.</string>
-    <string name="vault_action_generator">Abrir generador</string>
-    <string name="vault_action_settings">Abrir ajustes</string>
-    <string name="vault_action_lock">Bloquear bóveda</string>
+    <string name="vault_search_label">Buscar credenciales</string>
+    <string name="vault_search_placeholder">Título, usuario, URL o notas</string>
+    <string name="vault_search_clear_cd">Limpiar búsqueda</string>
+    <string name="vault_count_summary">[OK] %1$d de %2$d credenciales visibles</string>
+    <string name="vault_empty_title">[INFO] Bóveda vacía</string>
+    <string name="vault_empty_notice">Todavía no has guardado ninguna credencial. Crea la primera para cifrarla en tu dispositivo.</string>
+    <string name="vault_no_results_title">[INFO] Sin coincidencias</string>
+    <string name="vault_no_results_notice">Ninguna credencial coincide con la búsqueda o categoría seleccionada.</string>
+    <string name="vault_action_new_credential">Nueva credencial</string>
+    <string name="vault_action_clear_filters">Limpiar filtros</string>
+    <string name="vault_action_generator">Generador</string>
+    <string name="vault_action_settings">Ajustes</string>
+    <string name="vault_action_lock">Bloquear</string>
+    <string name="vault_action_generator_cd">Abrir generador de contraseñas</string>
+    <string name="vault_action_settings_cd">Abrir ajustes de seguridad</string>
+    <string name="vault_action_lock_cd">Bloquear bóveda ahora</string>
+    <string name="vault_action_copy_password_cd">Copiar contraseña de %1$s</string>
+    <string name="vault_action_open_credential_cd">Abrir detalle de %1$s</string>
+    <string name="vault_clipboard_label_password">Contraseña de Atalaya</string>
+    <string name="vault_clipboard_label_username">Usuario de Atalaya</string>
+    <string name="vault_clipboard_label_url">URL de Atalaya</string>
+    <string name="vault_status_password_copied">[OK] Contraseña copiada. Se borrará del portapapeles en 30 s.</string>
+    <string name="vault_status_username_copied">[OK] Usuario copiado al portapapeles.</string>
+    <string name="vault_status_url_copied">[OK] URL copiada al portapapeles.</string>
+    <string name="vault_status_dismiss_cd">Cerrar aviso</string>
+    <string name="vault_error_load">[ERROR] No se pudieron descifrar las credenciales. La base de datos podría estar dañada.</string>
+    <string name="vault_loading">[INFO] Descifrando credenciales locales...</string>
+
+    <!-- Pantalla Detalle de credencial -->
+    <string name="detail_title">Detalle de credencial</string>
+    <string name="detail_action_edit_cd">Editar credencial</string>
+    <string name="detail_field_category">Categoría</string>
+    <string name="detail_field_username">Usuario / Correo</string>
+    <string name="detail_field_password">Contraseña</string>
+    <string name="detail_field_url">URL</string>
+    <string name="detail_field_notes">Notas</string>
+    <string name="detail_field_updated">Última actualización</string>
+    <string name="detail_password_masked">••••••••••••</string>
+    <string name="detail_action_copy_username_cd">Copiar usuario</string>
+    <string name="detail_action_copy_password_cd">Copiar contraseña</string>
+    <string name="detail_action_copy_url_cd">Copiar URL</string>
+    <string name="detail_action_edit">Editar credencial</string>
+    <string name="detail_action_delete">Eliminar credencial</string>
+    <string name="detail_delete_dialog_title">Confirmar eliminación</string>
+    <string name="detail_delete_dialog_message">¿Seguro que deseas eliminar «%1$s»? Esta acción es permanente y no se puede deshacer.</string>
+    <string name="detail_delete_dialog_confirm">Eliminar</string>
+    <string name="detail_delete_dialog_cancel">Cancelar</string>
+    <string name="detail_error_not_found">[ERROR] La credencial solicitada no existe.</string>
+    <string name="detail_error_load">[ERROR] No se pudo descifrar la credencial.</string>
+    <string name="detail_error_delete">[ERROR] No se pudo eliminar la credencial.</string>
+    <string name="detail_loading">[INFO] Cargando credencial cifrada...</string>
+
+    <!-- Pantalla Formulario Crear / Editar credencial -->
+    <string name="form_title_create">Nueva credencial</string>
+    <string name="form_title_edit">Editar credencial</string>
+    <string name="form_field_title_label">Título *</string>
+    <string name="form_field_title_placeholder">Ej. Correo ULPGC, GitHub, Banco</string>
+    <string name="form_field_username_label">Usuario / Correo *</string>
+    <string name="form_field_username_placeholder">nombre@ejemplo.com</string>
+    <string name="form_field_password_label">Contraseña *</string>
+    <string name="form_field_password_placeholder">Introduce o pega la contraseña</string>
+    <string name="form_field_category_label">Categoría</string>
+    <string name="form_field_url_label">URL (opcional)</string>
+    <string name="form_field_url_placeholder">https://ejemplo.com</string>
+    <string name="form_field_notes_label">Notas (opcional)</string>
+    <string name="form_field_notes_placeholder">Información adicional cifrada</string>
+    <string name="form_action_save_create">Guardar credencial</string>
+    <string name="form_action_save_edit">Guardar cambios</string>
+    <string name="form_saving">[INFO] Cifrando y guardando credencial...</string>
+    <string name="form_error_title_required">Introduce un título para identificar la credencial.</string>
+    <string name="form_error_username_required">Introduce el usuario o correo asociado.</string>
+    <string name="form_error_password_required">Introduce una contraseña.</string>
+    <string name="form_error_save">[ERROR] No se pudo cifrar y guardar la credencial.</string>
+    <string name="form_error_load">[ERROR] No se pudo cargar la credencial para editar.</string>
+    <string name="form_category_selected_cd">%1$s, seleccionada</string>
+    <string name="form_category_unselected_cd">%1$s</string>
 
     <!-- Pantalla Generador (esqueleto) -->
     <string name="generator_title">Generador de claves</string>

@@ -23,7 +23,7 @@ Atalaya ofrece una bóveda de contraseñas **100 % local (offline-first)** con i
 - **Copia de seguridad cifrada:** Exportación e importación mediante Storage Access Framework (SAF).
 - **Accesibilidad:** Contraste WCAG AA, áreas táctiles ≥ 48 dp, texto escalable (`sp`), etiquetas limpias para TalkBack y respeto al ajuste de animaciones reducidas.
 
-> **Estado actual:** Paso 4 completado (alta de contraseña maestra con indicador de fortaleza, desbloqueo PBKDF2 y biometría hardware con `BiometricPrompt` + `CryptoObject`). Las capturas de pantalla se añadirán al completar el resto de pantallas funcionales.
+> **Estado actual:** Paso 5 completado (CRUD completo de credenciales cifradas, lista con búsqueda/filtros por categoría y portapapeles seguro con borrado automático a los 30 s). Las capturas de pantalla se añadirán al completar el resto de pantallas funcionales.
 
 ---
 

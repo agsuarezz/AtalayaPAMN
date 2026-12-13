@@ -171,8 +171,20 @@
 
     <!-- Pantalla Generador (esqueleto) -->
     <string name="generator_title">Generador de claves</string>
-    <string name="generator_status_ready">[OK] Módulo de consola de generación preparado.</string>
-    <string name="generator_placeholder_notice">Aquí se configurará longitud, símbolos, entropía y copia segura.</string>
+    <string name="generator_length">Longitud: %1$d caracteres</string>
+    <string name="generator_group_uppercase">Mayúsculas</string>
+    <string name="generator_group_lowercase">Minúsculas</string>
+    <string name="generator_group_digits">Dígitos</string>
+    <string name="generator_group_symbols">Símbolos</string>
+    <string name="generator_select_group">Selecciona al menos un conjunto de caracteres.</string>
+    <string name="generator_action_generate">Generar contraseña</string>
+    <string name="generator_action_copy">Copiar contraseña</string>
+    <string name="generator_action_apply">Usar contraseña</string>
+    <string name="generator_generating">Generando contraseña…</string>
+    <string name="generator_error">No se pudo generar la contraseña. Inténtalo de nuevo.</string>
+    <string name="generator_entropy">Entropía mínima estimada: %1$d bits</string>
+    <string name="generator_copied">Contraseña copiada. Se borrará del portapapeles en 30 s.</string>
+    <string name="form_action_open_generator">Abrir generador</string>
 
     <!-- Pantalla Ajustes (esqueleto) -->
     <string name="settings_title">Ajustes de seguridad</string>

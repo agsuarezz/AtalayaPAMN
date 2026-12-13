@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import es.ulpgc.pamn.atalaya.domain.model.Credential
 import es.ulpgc.pamn.atalaya.domain.model.CredentialCategory
 import es.ulpgc.pamn.atalaya.ui.state.UiState
@@ -105,6 +106,7 @@ class VaultScreensTest {
     @Test
     fun credentialForm_displaysCreateModeAndTriggersSave() {
         var saveClicked = false
+        var generatorOpened = false
 
         composeRule.setContent {
             AtalayaTheme {
@@ -118,6 +120,7 @@ class VaultScreensTest {
                         )
                     ),
                     onNavigateBack = {},
+                    onOpenGenerator = { generatorOpened = true },
                     onTitleChange = {},
                     onUsernameChange = {},
                     onPasswordChange = {},
@@ -131,7 +134,9 @@ class VaultScreensTest {
         }
 
         composeRule.onNodeWithText("Nueva credencial").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Guardar credencial").performClick()
+        composeRule.onNodeWithContentDescription("Abrir generador").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Guardar credencial").performScrollTo().performClick()
+        assertTrue(generatorOpened)
         assertTrue(saveClicked)
     }
 }

@@ -18,7 +18,7 @@ Atalaya ofrece una bóveda de contraseñas **100 % local (offline-first)** con i
 - **Biometría real:** Desbloqueo con `BiometricPrompt` ligado a una clave hardware del Keystore mediante `CryptoObject`.
 - **Protección de sesión y pantalla:** `FLAG_SECURE`, limpieza de claves en memoria al bloquear, `allowBackup="false"`, portapapeles sensible con borrado automático a los 30 s.
 - **Sensores físicos reactivos (`callbackFlow`):** Bloqueo inmediato al agitar el dispositivo (acelerómetro) o al ponerlo boca abajo / guardarlo en el bolsillo (proximidad/orientación), con degradación elegante si falta algún sensor.
-- **Generador de contraseñas:** Consola interactiva con ajuste de longitud, conjuntos de caracteres y estimación de entropía.
+- **Generador de contraseñas:** Consola sin conexión con longitud de 10 a 64 caracteres, selección de conjuntos y estimación de entropía y fortaleza. Permite copiar de forma segura o rellenar el campo de contraseña al crear o editar una credencial.
 - **Auditoría de filtraciones (HIBP):** Consulta bajo demanda mediante *k-anonymity* (solo se envían los 5 primeros caracteres del hash SHA-1).
 - **Copia de seguridad cifrada:** Exportación e importación mediante Storage Access Framework (SAF).
 - **Accesibilidad:** Contraste WCAG AA, áreas táctiles ≥ 48 dp, texto escalable (`sp`), etiquetas limpias para TalkBack y respeto al ajuste de animaciones reducidas.

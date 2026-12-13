@@ -1,7 +1,9 @@
 package es.ulpgc.pamn.atalaya.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,10 +12,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import es.ulpgc.pamn.atalaya.ui.screens.auth.AuthScreen
 import es.ulpgc.pamn.atalaya.ui.screens.boot.BootScreen
-import es.ulpgc.pamn.atalaya.ui.screens.generator.GeneratorPlaceholderScreen
+import es.ulpgc.pamn.atalaya.ui.screens.generator.GeneratorScreen
 import es.ulpgc.pamn.atalaya.ui.screens.settings.SettingsPlaceholderScreen
 import es.ulpgc.pamn.atalaya.ui.screens.vault.CredentialDetailScreen
 import es.ulpgc.pamn.atalaya.ui.screens.vault.CredentialFormScreen
+import es.ulpgc.pamn.atalaya.ui.screens.vault.CredentialFormViewModel
 import es.ulpgc.pamn.atalaya.ui.screens.vault.VaultListScreen
 
 /** Grafo principal de navegación de Atalaya. */
@@ -102,14 +105,32 @@ fun AtalayaNavGraph(
         ) {
             CredentialFormScreen(
                 onNavigateBack = { navController.popBackStack() },
+                onOpenGenerator = {
+                    navController.navigate(AtalayaDestination.Generator.route) {
+                        launchSingleTop = true
+                    }
+                },
                 onSaved = { navController.popBackStack() },
                 onVaultLocked = navigateToUnlock
             )
         }
 
-        composable(route = AtalayaDestination.Generator.route) {
-            GeneratorPlaceholderScreen(
-                onNavigateBack = { navController.popBackStack() }
+        composable(route = AtalayaDestination.Generator.route) { entry ->
+            val formEntry = remember(entry) {
+                navController.previousBackStackEntry?.takeIf {
+                    it.destination.route == AtalayaDestination.CredentialForm.route
+                }
+            }
+            val formViewModel = formEntry?.let { hiltViewModel<CredentialFormViewModel>(it) }
+            val onApplyPassword: ((String) -> Unit)? = formViewModel?.let { viewModel ->
+                { password ->
+                    viewModel.onUseGeneratedPassword(password)
+                    navController.popBackStack()
+                }
+            }
+            GeneratorScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onApplyPassword = onApplyPassword
             )
         }
 

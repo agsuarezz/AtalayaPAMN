@@ -48,6 +48,7 @@ import es.ulpgc.pamn.atalaya.ui.state.UiState
 @Composable
 fun CredentialFormScreen(
     onNavigateBack: () -> Unit,
+    onOpenGenerator: () -> Unit,
     onSaved: (Long) -> Unit,
     onVaultLocked: () -> Unit,
     modifier: Modifier = Modifier,
@@ -67,6 +68,7 @@ fun CredentialFormScreen(
     CredentialFormScreenContent(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
+        onOpenGenerator = onOpenGenerator,
         onTitleChange = viewModel::onTitleChange,
         onUsernameChange = viewModel::onUsernameChange,
         onPasswordChange = viewModel::onPasswordChange,
@@ -84,6 +86,7 @@ fun CredentialFormScreen(
 fun CredentialFormScreenContent(
     uiState: UiState<CredentialFormContent>,
     onNavigateBack: () -> Unit,
+    onOpenGenerator: () -> Unit,
     onTitleChange: (String) -> Unit,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -243,6 +246,14 @@ fun CredentialFormScreenContent(
                     if (form.password.isNotEmpty()) {
                         PasswordStrengthIndicator(strengthResult = form.strengthResult)
                     }
+
+                    RetroButton(
+                        text = stringResource(R.string.form_action_open_generator),
+                        onClick = onOpenGenerator,
+                        variant = RetroButtonVariant.SECONDARY,
+                        enabled = !form.isSaving,
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(

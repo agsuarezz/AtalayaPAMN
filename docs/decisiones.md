@@ -59,13 +59,24 @@ Registro de decisiones de arquitectura (ADR) y análisis de amenazas del proyect
 
 ---
 
+## ADR-005 — Autobloqueo configurable mediante sensores y ciclo de vida
+
+- **Contexto.** RF-08 a RF-10 requieren cerrar la bóveda por gestos, inactividad y paso a segundo plano, con compatibilidad cuando el dispositivo carece de algún sensor.
+- **Opciones.** Una escucha permanente permite observar todos los movimientos del teléfono. Registrar listeners solo mientras la actividad está visible y la sesión abierta limita el consumo y el acceso a datos de sensores.
+- **Decisión.** Encapsular `SensorManager` con `callbackFlow` y retirar los listeners al cancelar. El agitado requiere dos picos de al menos 22 m/s² separados entre 100 y 700 ms. La posición boca abajo exige un eje Z negativo estable durante 400 ms. La opción de bolsillo reacciona al sensor de proximidad al cubrirlo. [Sensores de movimiento](https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion) · [Sensores de posición](https://developer.android.com/develop/sensors-and-location/sensors/sensors_position)
+- **Preferencias.** DataStore Preferences guarda los tres gestos por separado. Empiezan desactivados y cada control refleja si su sensor existe. El tiempo de inactividad puede fijarse en 30 segundos, 1, 2 o 5 minutos, con 2 minutos por defecto. [AndroidX DataStore](https://developer.android.com/jetpack/androidx/releases/datastore)
+- **Cierre de sesión.** `MainActivity.onStop` activa el bloqueo al quedar oculta. Un cambio de configuración conserva la sesión. El cierre inutiliza los intentos de autenticación en curso, limpia la DEK de sesión y vacía la navegación privada. El portapapeles se identifica por un marcador en los metadatos. Si Android restringe el acceso al perder el foco, el borrado se reintenta al recuperarlo. [ClipboardManager](https://developer.android.com/reference/android/content/ClipboardManager#getPrimaryClipDescription())
+- **Consecuencias.** Los umbrales evitan que un golpe aislado o un giro breve cierre la bóveda. La sensibilidad final depende del hardware y requiere validación con dispositivos físicos.
+
+---
+
 ## Modelo de amenazas breve
 
 ### Qué SÍ protege Atalaya
 - **Robo o pérdida física del terminal bloqueado:** la base de datos Room solo almacena campos cifrados con AES-GCM; sin la contraseña maestra ni la autenticación biométrica ligada al Keystore no es posible descifrar la `DEK`.
 - **Extracción de copia de seguridad o inspección de archivos de la app:** `android:allowBackup="false"` y `dataExtractionRules` excluyen bases de datos y preferencias de copias en la nube o transferencias.
 - **Capturas de pantalla, grabación o vista de aplicaciones recientes:** `FLAG_SECURE` bloquea las capturas y oculta la miniatura en el selector de tareas recientes.
-- **Fugas a través del portapapeles:** al copiar contraseñas se etiqueta el contenido como sensible (`EXTRA_IS_SENSITIVE`) y se limpia automáticamente tras 30 segundos.
+- **Fugas a través del portapapeles:** al copiar contraseñas se etiqueta el contenido como sensible (`EXTRA_IS_SENSITIVE`) y se programa su borrado a los 30 segundos. Si Android limita el acceso en segundo plano, se reintenta al recuperar el foco.
 - **Acceso casual con el teléfono desbloqueado en la mano:** el bloqueo al pasar a segundo plano y los sensores configurables (agitar, boca abajo/proximidad) cierran la bóveda y limpian las claves de memoria.
 - **Exposición de contraseñas al verificar filtraciones:** HIBP recibe únicamente un prefijo de 5 caracteres hexadecimales del SHA-1 (k-anonymity), nunca la contraseña ni el hash completo.
 

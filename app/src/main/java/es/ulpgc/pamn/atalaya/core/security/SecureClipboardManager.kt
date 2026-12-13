@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.PersistableBundle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.ulpgc.pamn.atalaya.core.dispatchers.DispatcherProvider
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,8 @@ interface SecureClipboardManager {
 
     fun clearClipboard()
 
+    fun clearPendingSensitiveClip()
+
     companion object {
         const val DEFAULT_AUTO_CLEAR_DELAY_MILLIS = 30_000L
     }
@@ -35,8 +38,8 @@ interface SecureClipboardManager {
 
 /** Abstracción mínima del portapapeles de Android para permitir tests unitarios deterministas. */
 interface ClipboardBackend {
-    fun writeClip(label: String, text: String, sensitive: Boolean)
-    fun readCurrentText(): String?
+    fun writeClip(label: String, text: String, sensitiveToken: String? = null)
+    fun readSensitiveToken(): String?
     fun clearClip()
 }
 
@@ -49,10 +52,10 @@ class AndroidClipboardBackend @Inject constructor(
     private val clipboardManager: ClipboardManager?
         get() = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
-    override fun writeClip(label: String, text: String, sensitive: Boolean) {
+    override fun writeClip(label: String, text: String, sensitiveToken: String?) {
         val manager = clipboardManager ?: return
         val clip = ClipData.newPlainText(label, text)
-        if (sensitive) {
+        if (sensitiveToken != null) {
             val extras = PersistableBundle().apply {
                 val extraKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     ClipDescription.EXTRA_IS_SENSITIVE
@@ -60,18 +63,15 @@ class AndroidClipboardBackend @Inject constructor(
                     EXTRA_IS_SENSITIVE_COMPAT
                 }
                 putBoolean(extraKey, true)
+                putString(ATALAYA_CLIP_TOKEN, sensitiveToken)
             }
             clip.description.extras = extras
         }
         manager.setPrimaryClip(clip)
     }
 
-    override fun readCurrentText(): String? {
-        val manager = clipboardManager ?: return null
-        val clip = manager.primaryClip ?: return null
-        if (clip.itemCount == 0) return null
-        return clip.getItemAt(0).text?.toString()
-    }
+    override fun readSensitiveToken(): String? =
+        clipboardManager?.primaryClipDescription?.extras?.getString(ATALAYA_CLIP_TOKEN)
 
     override fun clearClip() {
         val manager = clipboardManager ?: return
@@ -84,13 +84,14 @@ class AndroidClipboardBackend @Inject constructor(
 
     private companion object {
         const val EXTRA_IS_SENSITIVE_COMPAT = "android.content.extra.IS_SENSITIVE"
+        const val ATALAYA_CLIP_TOKEN = "es.ulpgc.pamn.atalaya.clip_token"
     }
 }
 
 /**
  * Implementación de [SecureClipboardManager] que programa la limpieza automática a los 30 s
- * comprobando que el contenido actual siga siendo el secreto copiado para no sobrescribir
- * copias posteriores del usuario.
+ * identificando el clip mediante sus metadatos. La limpieza pendiente se reintenta
+ * cuando Atalaya recupera el foco si Android restringió el acceso al portapapeles.
  */
 @Singleton
 class DefaultSecureClipboardManager @Inject constructor(
@@ -101,17 +102,26 @@ class DefaultSecureClipboardManager @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.main)
     private val lockObj = Any()
     private var clearJob: Job? = null
-    private var lastSensitiveText: String? = null
+    private var sensitiveToken: String? = null
+    private var clearPending = false
 
     override fun copySensitive(label: String, text: String, autoClearDelayMillis: Long) {
         require(autoClearDelayMillis > 0L) { "El retardo de limpieza debe ser positivo" }
-        backend.writeClip(label = label, text = text, sensitive = true)
+        val token = UUID.randomUUID().toString()
         synchronized(lockObj) {
+            backend.writeClip(label = label, text = text, sensitiveToken = token)
             clearJob?.cancel()
-            lastSensitiveText = text
+            sensitiveToken = token
+            clearPending = false
             clearJob = scope.launch {
                 delay(autoClearDelayMillis)
-                clearIfUnchanged(text)
+                synchronized(lockObj) {
+                    if (sensitiveToken == token) {
+                        clearJob = null
+                        clearPending = true
+                        clearOwnedClip()
+                    }
+                }
             }
         }
     }
@@ -120,34 +130,32 @@ class DefaultSecureClipboardManager @Inject constructor(
         synchronized(lockObj) {
             clearJob?.cancel()
             clearJob = null
-            lastSensitiveText = null
+            sensitiveToken = null
+            clearPending = false
+            backend.writeClip(label = label, text = text)
         }
-        backend.writeClip(label = label, text = text, sensitive = false)
     }
 
     override fun clearClipboard() {
         synchronized(lockObj) {
             clearJob?.cancel()
             clearJob = null
-            lastSensitiveText = null
+            clearPending = sensitiveToken != null
+            clearOwnedClip()
         }
-        backend.clearClip()
     }
 
-    private fun clearIfUnchanged(expectedSecret: String) {
-        val shouldClear = synchronized(lockObj) {
-            if (lastSensitiveText != expectedSecret) {
-                false
-            } else {
-                val current = backend.readCurrentText()
-                val matches = current == null || current == expectedSecret
-                lastSensitiveText = null
-                clearJob = null
-                matches
-            }
+    override fun clearPendingSensitiveClip() {
+        synchronized(lockObj) {
+            clearOwnedClip()
         }
-        if (shouldClear) {
-            backend.clearClip()
-        }
+    }
+
+    private fun clearOwnedClip() {
+        if (!clearPending) return
+        val currentToken = backend.readSensitiveToken() ?: return
+        if (currentToken == sensitiveToken) backend.clearClip()
+        sensitiveToken = null
+        clearPending = false
     }
 }

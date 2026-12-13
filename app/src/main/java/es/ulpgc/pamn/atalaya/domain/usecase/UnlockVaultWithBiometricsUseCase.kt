@@ -22,8 +22,9 @@ class UnlockVaultWithBiometricsUseCase @Inject constructor(
     private val dispatchers: DispatcherProvider
 ) {
 
-    suspend operator fun invoke(authenticatedCipher: Cipher): UnlockResult =
-        withContext(dispatchers.default) {
+    suspend operator fun invoke(authenticatedCipher: Cipher): UnlockResult {
+        val unlockAttempt = vaultSessionManager.beginUnlock()
+        return withContext(dispatchers.default) {
             var dek: ByteArray? = null
             try {
                 val metadata = vaultMetaRepository.getMetadata()
@@ -38,10 +39,12 @@ class UnlockVaultWithBiometricsUseCase @Inject constructor(
                 )
                 dek = decryptedDek
 
-                vaultSessionManager.unlock(decryptedDek)
+                vaultSessionManager.unlock(decryptedDek, unlockAttempt)
                 UnlockResult.Success
             } catch (ce: CancellationException) {
                 throw ce
+            } catch (_: CryptoException.VaultLockedException) {
+                UnlockResult.Interrupted
             } catch (_: CryptoException.AuthenticationFailedException) {
                 UnlockResult.InvalidPassword
             } catch (e: CryptoException.CryptoOperationException) {
@@ -54,4 +57,5 @@ class UnlockVaultWithBiometricsUseCase @Inject constructor(
                 dek?.fill(0)
             }
         }
+    }
 }

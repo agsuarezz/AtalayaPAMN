@@ -1,5 +1,8 @@
 package es.ulpgc.pamn.atalaya
 
+import android.view.WindowManager
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
@@ -20,5 +23,16 @@ class ExampleInstrumentedTest {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("es.ulpgc.pamn.atalaya", appContext.packageName)
+    }
+
+    @Test
+    fun mainActivityConservaFlagSecureAlVolverDelSegundoPlano() {
+        ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            activity.moveToState(Lifecycle.State.CREATED)
+            activity.moveToState(Lifecycle.State.RESUMED)
+            activity.onActivity {
+                assertTrue(it.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            }
+        }
     }
 }

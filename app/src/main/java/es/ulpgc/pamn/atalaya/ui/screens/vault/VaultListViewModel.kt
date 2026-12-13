@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.ulpgc.pamn.atalaya.R
 import es.ulpgc.pamn.atalaya.core.security.SecureClipboardManager
-import es.ulpgc.pamn.atalaya.core.security.VaultSessionManager
 import es.ulpgc.pamn.atalaya.domain.model.Credential
 import es.ulpgc.pamn.atalaya.domain.model.CredentialCategory
 import es.ulpgc.pamn.atalaya.domain.repository.VaultRepository
@@ -13,18 +12,12 @@ import es.ulpgc.pamn.atalaya.domain.usecase.LockVaultUseCase
 import es.ulpgc.pamn.atalaya.domain.usecase.ObserveFilteredCredentialsUseCase
 import es.ulpgc.pamn.atalaya.ui.state.UiState
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 /**
  * ViewModel de la pantalla principal de la bóveda: expone las credenciales descifradas
@@ -35,16 +28,12 @@ class VaultListViewModel @Inject constructor(
     vaultRepository: VaultRepository,
     private val observeFilteredCredentialsUseCase: ObserveFilteredCredentialsUseCase,
     private val lockVaultUseCase: LockVaultUseCase,
-    private val secureClipboardManager: SecureClipboardManager,
-    sessionManager: VaultSessionManager
+    private val secureClipboardManager: SecureClipboardManager
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
     private val selectedCategory = MutableStateFlow<CredentialCategory?>(null)
     private val statusBanner = MutableStateFlow<VaultStatusBanner?>(null)
-
-    private val _events = MutableSharedFlow<VaultListEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<VaultListEvent> = _events.asSharedFlow()
 
     val uiState: StateFlow<UiState<VaultListContent>> = combine(
         vaultRepository.observeCredentials(),
@@ -76,17 +65,6 @@ class VaultListViewModel @Inject constructor(
             initialValue = UiState.Loading
         )
 
-    init {
-        viewModelScope.launch {
-            sessionManager.isUnlocked
-                .drop(1)
-                .filter { unlocked -> !unlocked }
-                .collect {
-                    _events.tryEmit(VaultListEvent.NavigateToUnlock)
-                }
-        }
-    }
-
     fun onQueryChange(newQuery: String) {
         searchQuery.value = newQuery
     }
@@ -116,9 +94,7 @@ class VaultListViewModel @Inject constructor(
     }
 
     fun onLockVault() {
-        secureClipboardManager.clearClipboard()
         lockVaultUseCase()
-        _events.tryEmit(VaultListEvent.NavigateToUnlock)
     }
 
     private companion object {

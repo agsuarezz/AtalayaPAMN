@@ -27,60 +27,63 @@ class CreateMasterPasswordUseCase @Inject constructor(
     suspend operator fun invoke(
         password: CharArray,
         nowEpochMillis: Long = System.currentTimeMillis()
-    ): Result<Unit> = withContext(dispatchers.default) {
-        var kek: ByteArray? = null
-        var dek: ByteArray? = null
-        try {
-            if (password.size < MIN_MASTER_PASSWORD_LENGTH) {
-                return@withContext Result.failure(
-                    IllegalArgumentException(
-                        "La contraseña maestra debe tener al menos $MIN_MASTER_PASSWORD_LENGTH caracteres"
+    ): Result<Unit> {
+        val unlockAttempt = vaultSessionManager.beginUnlock()
+        return withContext(dispatchers.default) {
+            var kek: ByteArray? = null
+            var dek: ByteArray? = null
+            try {
+                if (password.size < MIN_MASTER_PASSWORD_LENGTH) {
+                    return@withContext Result.failure(
+                        IllegalArgumentException(
+                            "La contraseña maestra debe tener al menos $MIN_MASTER_PASSWORD_LENGTH caracteres"
+                        )
                     )
+                }
+                if (vaultMetaRepository.isVaultInitialized()) {
+                    return@withContext Result.failure(
+                        IllegalStateException("La bóveda ya está inicializada")
+                    )
+                }
+
+                val salt = keyDerivation.generateSalt()
+                val generatedDek = keyDerivation.generateRandomKey()
+                dek = generatedDek
+
+                val derivedKek = keyDerivation.deriveKey(
+                    password = password,
+                    salt = salt,
+                    iterations = KeyDerivation.DEFAULT_ITERATIONS
                 )
-            }
-            if (vaultMetaRepository.isVaultInitialized()) {
-                return@withContext Result.failure(
-                    IllegalStateException("La bóveda ya está inicializada")
+                kek = derivedKek
+
+                val masterWrappedDek = aesGcmCipher.encrypt(
+                    plaintext = generatedDek,
+                    key = derivedKek,
+                    associatedData = MASTER_WRAP_AAD
+                ).toStorageString()
+
+                val metadata = VaultMetadata(
+                    saltBase64 = Base64.getEncoder().encodeToString(salt),
+                    kdfIterations = KeyDerivation.DEFAULT_ITERATIONS,
+                    masterWrappedDek = masterWrappedDek,
+                    biometricWrappedDek = null,
+                    createdAtEpochMillis = nowEpochMillis,
+                    updatedAtEpochMillis = nowEpochMillis
                 )
+
+                vaultMetaRepository.saveMetadata(metadata)
+                vaultSessionManager.unlock(generatedDek, unlockAttempt)
+                Result.success(Unit)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Result.failure(e)
+            } finally {
+                password.fill('\u0000')
+                kek?.fill(0)
+                dek?.fill(0)
             }
-
-            val salt = keyDerivation.generateSalt()
-            val generatedDek = keyDerivation.generateRandomKey()
-            dek = generatedDek
-
-            val derivedKek = keyDerivation.deriveKey(
-                password = password,
-                salt = salt,
-                iterations = KeyDerivation.DEFAULT_ITERATIONS
-            )
-            kek = derivedKek
-
-            val masterWrappedDek = aesGcmCipher.encrypt(
-                plaintext = generatedDek,
-                key = derivedKek,
-                associatedData = MASTER_WRAP_AAD
-            ).toStorageString()
-
-            val metadata = VaultMetadata(
-                saltBase64 = Base64.getEncoder().encodeToString(salt),
-                kdfIterations = KeyDerivation.DEFAULT_ITERATIONS,
-                masterWrappedDek = masterWrappedDek,
-                biometricWrappedDek = null,
-                createdAtEpochMillis = nowEpochMillis,
-                updatedAtEpochMillis = nowEpochMillis
-            )
-
-            vaultMetaRepository.saveMetadata(metadata)
-            vaultSessionManager.unlock(generatedDek)
-            Result.success(Unit)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            Result.failure(e)
-        } finally {
-            password.fill('\u0000')
-            kek?.fill(0)
-            dek?.fill(0)
         }
     }
 }

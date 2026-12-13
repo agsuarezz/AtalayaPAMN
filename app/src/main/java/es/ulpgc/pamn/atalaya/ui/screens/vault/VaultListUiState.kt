@@ -18,8 +18,3 @@ data class VaultListContent(
     val selectedCategory: CredentialCategory? = null,
     val statusBanner: VaultStatusBanner? = null
 )
-
-/** Eventos de navegación efímeros emitidos por [VaultListViewModel]. */
-sealed interface VaultListEvent {
-    data object NavigateToUnlock : VaultListEvent
-}

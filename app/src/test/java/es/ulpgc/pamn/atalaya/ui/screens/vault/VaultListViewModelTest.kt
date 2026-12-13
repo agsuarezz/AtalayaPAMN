@@ -18,7 +18,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -76,9 +75,8 @@ class VaultListViewModelTest {
         val viewModel = VaultListViewModel(
             vaultRepository = repository,
             observeFilteredCredentialsUseCase = ObserveFilteredCredentialsUseCase(repository),
-            lockVaultUseCase = LockVaultUseCase(sessionManager),
-            secureClipboardManager = clipboard,
-            sessionManager = sessionManager
+            lockVaultUseCase = LockVaultUseCase(sessionManager, clipboard),
+            secureClipboardManager = clipboard
         )
 
         viewModel.uiState.test {
@@ -112,7 +110,7 @@ class VaultListViewModelTest {
     }
 
     @Test
-    fun `onLockVault limpia portapapeles bloquea sesion y emite evento NavigateToUnlock`() = runTest {
+    fun `onLockVault limpia portapapeles y bloquea la sesion`() = runTest {
         val repository = mockk<VaultRepository>()
         every { repository.observeCredentials() } returns MutableStateFlow(emptyList())
         val clipboard = mockk<SecureClipboardManager>(relaxed = true)
@@ -121,21 +119,14 @@ class VaultListViewModelTest {
         val viewModel = VaultListViewModel(
             vaultRepository = repository,
             observeFilteredCredentialsUseCase = ObserveFilteredCredentialsUseCase(repository),
-            lockVaultUseCase = LockVaultUseCase(sessionManager),
-            secureClipboardManager = clipboard,
-            sessionManager = sessionManager
+            lockVaultUseCase = LockVaultUseCase(sessionManager, clipboard),
+            secureClipboardManager = clipboard
         )
 
-        viewModel.events.test {
-            viewModel.onLockVault()
-            advanceUntilIdle()
+        viewModel.onLockVault()
 
-            assertEquals(VaultListEvent.NavigateToUnlock, awaitItem())
-            assertFalse(sessionManager.isUnlocked.value)
-            verify(exactly = 1) { clipboard.clearClipboard() }
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertFalse(sessionManager.isUnlocked.value)
+        verify(exactly = 1) { clipboard.clearClipboard() }
     }
 
     @Test
@@ -150,9 +141,8 @@ class VaultListViewModelTest {
         val viewModel = VaultListViewModel(
             vaultRepository = repository,
             observeFilteredCredentialsUseCase = ObserveFilteredCredentialsUseCase(repository),
-            lockVaultUseCase = LockVaultUseCase(sessionManager),
-            secureClipboardManager = clipboard,
-            sessionManager = sessionManager
+            lockVaultUseCase = LockVaultUseCase(sessionManager, clipboard),
+            secureClipboardManager = clipboard
         )
 
         viewModel.uiState.test {

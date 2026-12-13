@@ -5,10 +5,12 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.ui.graphics.toArgb
 import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import es.ulpgc.pamn.atalaya.ui.navigation.AtalayaNavGraph
+import es.ulpgc.pamn.atalaya.ui.navigation.VaultAutoLockViewModel
 import es.ulpgc.pamn.atalaya.ui.theme.AtalayaTheme
 import es.ulpgc.pamn.atalaya.ui.theme.TerminalBlack
 
@@ -19,6 +21,8 @@ import es.ulpgc.pamn.atalaya.ui.theme.TerminalBlack
  */
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
+    private val autoLockViewModel: VaultAutoLockViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(
@@ -32,8 +36,28 @@ class MainActivity : FragmentActivity() {
         )
         setContent {
             AtalayaTheme {
-                AtalayaNavGraph()
+                AtalayaNavGraph(isVaultUnlocked = autoLockViewModel.isUnlocked)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        autoLockViewModel.onForeground()
+    }
+
+    override fun onStop() {
+        if (!isChangingConfigurations) autoLockViewModel.onBackground()
+        super.onStop()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) autoLockViewModel.onWindowFocused()
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        autoLockViewModel.onUserInteraction()
     }
 }

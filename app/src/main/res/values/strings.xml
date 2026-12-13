@@ -113,7 +113,7 @@
     <string name="vault_clipboard_label_password">Contraseña de Atalaya</string>
     <string name="vault_clipboard_label_username">Usuario de Atalaya</string>
     <string name="vault_clipboard_label_url">URL de Atalaya</string>
-    <string name="vault_status_password_copied">[OK] Contraseña copiada. Se borrará del portapapeles en 30 s.</string>
+    <string name="vault_status_password_copied">[OK] Contraseña copiada. Borrado del portapapeles programado a los 30 s.</string>
     <string name="vault_status_username_copied">[OK] Usuario copiado al portapapeles.</string>
     <string name="vault_status_url_copied">[OK] URL copiada al portapapeles.</string>
     <string name="vault_status_dismiss_cd">Cerrar aviso</string>
@@ -183,11 +183,23 @@
     <string name="generator_generating">Generando contraseña…</string>
     <string name="generator_error">No se pudo generar la contraseña. Inténtalo de nuevo.</string>
     <string name="generator_entropy">Entropía mínima estimada: %1$d bits</string>
-    <string name="generator_copied">Contraseña copiada. Se borrará del portapapeles en 30 s.</string>
+    <string name="generator_copied">Contraseña copiada. Borrado del portapapeles programado a los 30 s.</string>
     <string name="form_action_open_generator">Abrir generador</string>
 
     <!-- Pantalla Ajustes (esqueleto) -->
     <string name="settings_title">Ajustes de seguridad</string>
-    <string name="settings_status_ready">[OK] Panel de configuración de Atalaya.</string>
-    <string name="settings_placeholder_notice">Aquí se configurarán biometría, sensores de bloqueo, autobloqueo, HIBP y copia cifrada.</string>
+    <string name="settings_loading">Cargando ajustes…</string>
+    <string name="settings_load_error">No se pudieron leer los ajustes.</string>
+    <string name="settings_save_error">No se guardó el cambio. Inténtalo de nuevo.</string>
+    <string name="settings_sensors_title">Bloqueo por sensores</string>
+    <string name="settings_shake">Al agitar el dispositivo</string>
+    <string name="settings_face_down">Al colocar el dispositivo boca abajo</string>
+    <string name="settings_pocket">Al cubrir el sensor de proximidad</string>
+    <string name="settings_sensor_unavailable">Sensor no disponible en este dispositivo.</string>
+    <string name="settings_inactivity_title">Tiempo de inactividad</string>
+    <string name="settings_timeout_seconds">%1$d segundos</string>
+    <plurals name="settings_timeout_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
 </resources>

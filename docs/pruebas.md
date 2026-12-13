@@ -68,12 +68,25 @@ Documento vivo de verificación funcional, criptográfica, de accesibilidad y en
 
 El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `compileDebugAndroidTestKotlin` en Windows con JDK 25.0.1, Gradle 9.6.0 y SDK 37.0. Pasaron 88 pruebas unitarias y se compilaron el APK y las pruebas de interfaz.
 
+### Paso 7 — Sensores y autobloqueo
+
+| ID | Caso | Condición | Acción | Resultado esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **UT-26** | `ObserveSensorAutoLockUseCaseTest` | Acelerómetro y proximidad simulados | Emitir picos, inclinar el dispositivo y simular ausencia de un sensor | Detecta la secuencia de agitado, exige estabilidad boca abajo y sigue recogiendo los sensores disponibles | Pasado (3/3) |
+| **UT-27** | `VaultAutoLockViewModelTest` | Bóveda abierta, reloj virtual y sensor simulado | Pasar a segundo plano, interactuar antes del límite y cubrir proximidad | Cierra la sesión al salir o vencer el plazo, reinicia el tiempo con la interacción y retira el sensor al bloquear | Pasado (3/3) |
+| **UT-28** | `VaultSessionManagerTest` y `DefaultSecureClipboardManagerTest` | Autenticación pendiente y copia sensible marcada | Bloquear, finalizar el intento y recuperar el foco | El intento previo no reabre la sesión. Al limpiar el portapapeles no se borra un clip ajeno | Pasado (3/3 nuevos) |
+
+El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `connectedDebugAndroidTest` en Windows con JDK 25.0.1, Gradle 9.6.0 y SDK 37.0. Pasaron 97 pruebas unitarias, compiló el APK y pasaron las 13 pruebas instrumentadas en Android 15 (API 35).
+
 ### Pruebas de interfaz Compose (`androidTest`)
 | ID | Caso | Condición | Acción | Resultado esperado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **IT-01** | `AuthScreenTest` | `AuthScreenContent` en modo Setup, Unlock (con/sin biometría) y Error | Renderizar y pulsar acciones con `createComposeRule()` | Muestra campos/fortaleza/opción biométrica, oculta botón biométrico si no disponible y dispara callbacks | Pasado (4/4, API 35) |
 | **IT-02** | `VaultScreensTest` | `VaultListScreenContent`, `CredentialDetailScreenContent` y `CredentialFormScreenContent` | Renderizar lista, detalle con diálogo de borrado y formulario de alta | Muestra credenciales, máscara de contraseña, diálogo de confirmación y dispara callbacks accesibles, incluida la apertura del generador | Pasado (3/3, API 35) |
 | **IT-03** | `GeneratorScreenTest` | Consola con y sin conjuntos seleccionados | Generar, copiar y aplicar | Sin conjuntos se deshabilita la generación. Al generar se muestra el resultado y se invocan las acciones de copia y aplicación desde los botones | Pasado (2/2, API 35) |
+| **IT-04** | `SettingsScreenTest` | Ajustes con sensor de proximidad ausente | Seleccionar un gesto y un tiempo de inactividad | La opción de proximidad se deshabilita con explicación. Las opciones disponibles emiten el cambio seleccionado | Pasado (1/1, API 35) |
+| **IT-05** | `ExampleInstrumentedTest` | Actividad real iniciada con Hilt | Pasar la actividad a segundo plano y volver | Arranca y se reanuda con `FLAG_SECURE` activo | Pasado (1/1 nuevo, API 35) |
+| **IT-06** | `DataStoreAutoLockSettingsRepositoryTest` | Fichero temporal nuevo en Android | Cambiar un gesto y el tiempo a la vez. Volver a abrir el almacén | Los dos ajustes persisten y los valores iniciales coinciden con los configurados | Pasado (1/1, API 35) |
 
 El 13 de diciembre de 2026, `connectedDebugAndroidTest` pasó las 10 pruebas instrumentadas (9 de interfaz y 1 sobre el identificador de paquete) en un emulador Android 15 (API 35, x86_64).
 
@@ -84,7 +97,7 @@ El 13 de diciembre de 2026, `connectedDebugAndroidTest` pasó las 10 pruebas ins
 | ID | Área | Condición | Acción | Resultado esperado | Resultado obtenido |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **PT-01** | Keystore + Biometría (Android 15) | Huella registrada en el teléfono | Activar biometría, añadir una nueva huella en Ajustes y volver a desbloquear | `KeyPermanentlyInvalidatedException` capturada y degradación a contraseña maestra | *Pendiente (Paso 4)* |
-| **PT-02** | Sensores físicos (Android 15) | Bóveda desbloqueada | Agitar dispositivo / colocar boca abajo | Bloqueo inmediato y limpieza de `DEK` en memoria | *Pendiente (Paso 7)* |
+| **PT-02** | Sensores físicos (Android 15) | Bóveda desbloqueada y gestos activados en Ajustes | Agitar, colocar boca abajo y cubrir proximidad. Repetir con gestos desactivados | Cada gesto habilitado bloquea al detectarse. Con los gestos desactivados la bóveda sigue abierta | *Pendiente de dispositivo físico* |
 | **PT-03** | Accesibilidad TalkBack | TalkBack activo en Android 15 | Recorrer pantallas principales | Anuncio limpio sin leer `>` ni `[ ]`, foco correcto, áreas ≥ 48 dp | *Pendiente (Paso 9)* |
 
 ---
@@ -94,3 +107,4 @@ El 13 de diciembre de 2026, `connectedDebugAndroidTest` pasó las 10 pruebas ins
 - **INC-01 (Paso 1):** `Shape.kt` no compilaba con Material 3 de Compose BOM `2026.02.01` porque el constructor de 8 argumentos de `Shapes` es `internal` y `RectangleShape` no implementa `CornerBasedShape`. **Corrección:** sustituido por `RoundedCornerShape(0.dp)` en los 5 argumentos públicos de `Shapes`.
 - **INC-02 (Paso 4):** En `AuthViewModelTest`, `coVerify { disableBiometricsUseCase() }` fallaba por milisegundos de diferencia en el argumento por defecto `nowEpochMillis = System.currentTimeMillis()`. **Corrección:** verificación mediante `disableBiometricsUseCase(any())`.
 - **CI (base del Paso 6).** El [run 9 de Android CI](https://github.com/agsuarezz/AtalayaPAMN/actions/runs/49026235240) ejecutó `testDebugUnitTest` y `assembleDebug` correctamente en `main` (`d154e73`). Quedaron avisos de Kotlin en `BiometricAvailability.kt` y de GitHub Actions sobre Node.js 20 y `setup-java@v4`.
+- **INC-03 (Paso 7).** La prueba de persistencia con DataStore para Android falló al sustituir el fichero temporal en la JVM de Windows. Se trasladó a `androidTest` para comprobar los dos guardados y la reapertura sobre el sistema de archivos de Android.

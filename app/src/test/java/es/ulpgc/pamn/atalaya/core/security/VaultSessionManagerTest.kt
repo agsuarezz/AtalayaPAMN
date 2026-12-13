@@ -12,6 +12,27 @@ import org.junit.Test
 class VaultSessionManagerTest {
 
     @Test
+    fun `el bloqueo invalida los intentos de desbloqueo en curso`() {
+        val manager = VaultSessionManager()
+        val attempt = manager.beginUnlock()
+
+        manager.setUnlockAllowed(false)
+        manager.lock()
+        val backgroundAttempt = manager.beginUnlock()
+        manager.setUnlockAllowed(true)
+
+        assertThrows(CryptoException.VaultLockedException::class.java) {
+            manager.unlock(ByteArray(32), attempt)
+        }
+        assertThrows(CryptoException.VaultLockedException::class.java) {
+            manager.unlock(ByteArray(32), backgroundAttempt)
+        }
+        assertFalse(manager.isUnlocked.value)
+        manager.unlock(ByteArray(32))
+        assertTrue(manager.isUnlocked.value)
+    }
+
+    @Test
     fun `estado inicial esta bloqueado y withDek lanza VaultLockedException`() {
         val manager = VaultSessionManager()
 

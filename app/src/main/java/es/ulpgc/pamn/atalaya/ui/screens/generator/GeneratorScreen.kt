@@ -1,29 +1,22 @@
 package es.ulpgc.pamn.atalaya.ui.screens.generator
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -37,6 +30,7 @@ import es.ulpgc.pamn.atalaya.domain.model.PasswordGeneratorOptions
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroToggleRow
 import es.ulpgc.pamn.atalaya.ui.components.RetroTopBar
 import es.ulpgc.pamn.atalaya.ui.screens.auth.PasswordStrengthIndicator
 import es.ulpgc.pamn.atalaya.ui.state.UiState
@@ -121,8 +115,8 @@ fun GeneratorScreenContent(
                     )
 
                     for (group in PasswordCharacterGroup.entries) {
-                        GeneratorGroupRow(
-                            group = group,
+                        RetroToggleRow(
+                            label = stringResource(group.labelRes()),
                             checked = group in options.groups,
                             enabled = !isGenerating,
                             onCheckedChange = { checked -> onGroupChange(group, checked) }
@@ -203,53 +197,10 @@ fun GeneratorScreenContent(
     }
 }
 
-@Composable
-private fun GeneratorGroupRow(
-    group: PasswordCharacterGroup,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val labelRes = when (group) {
+private fun PasswordCharacterGroup.labelRes(): Int =
+    when (this) {
         PasswordCharacterGroup.UPPERCASE -> R.string.generator_group_uppercase
         PasswordCharacterGroup.LOWERCASE -> R.string.generator_group_lowercase
         PasswordCharacterGroup.DIGITS -> R.string.generator_group_digits
         PasswordCharacterGroup.SYMBOLS -> R.string.generator_group_symbols
     }
-    val colorScheme = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
-            .border(
-                width = 1.dp,
-                color = if (checked) colorScheme.primary else colorScheme.outline,
-                shape = MaterialTheme.shapes.small
-            )
-            .toggleable(
-                value = checked,
-                enabled = enabled,
-                role = Role.Checkbox,
-                onValueChange = onCheckedChange
-            )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            colors = CheckboxDefaults.colors(
-                checkedColor = colorScheme.primary,
-                uncheckedColor = colorScheme.outline,
-                checkmarkColor = colorScheme.onPrimary
-            ),
-            modifier = Modifier.clearAndSetSemantics {}
-        )
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.bodyMedium
-        )
-    }
-}

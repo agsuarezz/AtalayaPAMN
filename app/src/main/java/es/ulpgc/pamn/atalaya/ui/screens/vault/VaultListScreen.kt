@@ -30,7 +30,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,20 +60,11 @@ fun VaultListScreen(
     onOpenCredential: (Long) -> Unit,
     onOpenGenerator: () -> Unit,
     onOpenSettings: () -> Unit,
-    onLockVault: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VaultListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val passwordClipboardLabel = stringResource(R.string.vault_clipboard_label_password)
-
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                VaultListEvent.NavigateToUnlock -> onLockVault()
-            }
-        }
-    }
 
     VaultListScreenContent(
         uiState = uiState,

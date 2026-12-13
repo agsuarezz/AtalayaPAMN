@@ -36,7 +36,10 @@ class MainActivity : FragmentActivity() {
         )
         setContent {
             AtalayaTheme {
-                AtalayaNavGraph(isVaultUnlocked = autoLockViewModel.isUnlocked)
+                AtalayaNavGraph(
+                    isVaultUnlocked = autoLockViewModel.isUnlocked,
+                    onPrepareExternalPicker = autoLockViewModel::suspendLockForSystemPicker
+                )
             }
         }
     }

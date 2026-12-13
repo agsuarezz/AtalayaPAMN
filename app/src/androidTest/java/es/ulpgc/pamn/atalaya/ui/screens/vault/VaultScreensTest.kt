@@ -139,4 +139,39 @@ class VaultScreensTest {
         assertTrue(generatorOpened)
         assertTrue(saveClicked)
     }
+
+    @Test
+    fun credentialDetail_displaysHibpCompromisedWarningAndTriggersCheck() {
+        var hibpClicked = false
+
+        composeRule.setContent {
+            AtalayaTheme {
+                CredentialDetailScreenContent(
+                    uiState = UiState.Success(
+                        CredentialDetailContent(
+                            credential = sampleCredential,
+                            hibpState = HibpUiState.Compromised(7)
+                        )
+                    ),
+                    onNavigateBack = {},
+                    onEditCredential = {},
+                    onTogglePasswordVisibility = {},
+                    onCopyUsername = {},
+                    onCopyPassword = {},
+                    onCopyUrl = {},
+                    onDismissStatus = {},
+                    onRequestDelete = {},
+                    onDismissDelete = {},
+                    onConfirmDelete = {},
+                    onCheckPasswordBreach = { hibpClicked = true }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(
+            "[AVISO] Contraseña comprometida: aparece en 7 filtraciones públicas. Cámbiala cuanto antes."
+        ).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Comprobar filtraciones (HIBP)").performScrollTo().performClick()
+        assertTrue(hibpClicked)
+    }
 }

@@ -70,6 +70,19 @@ Registro de decisiones de arquitectura (ADR) y análisis de amenazas del proyect
 
 ---
 
+## ADR-006 — Comprobación HIBP (k-anonymity), cambio de maestra y copia cifrada SAF
+
+- **Estado:** Aceptada
+- **Contexto:** RF-11, RF-12 y RF-13 requieren gestionar biometría y cambio de contraseña maestra desde Ajustes, auditar contraseñas filtradas con Have I Been Pwned sin exponer secretos y exportar/importar copias cifradas locales sin permisos amplios ni nube.
+- **Decisiones:**
+  1. **HIBP sin dependencias de red externas (`HibpApiClient` + `CheckPasswordBreachUseCase`):** se añade `INTERNET` con `usesCleartextTraffic="false"` y se consulta `https://api.pwnedpasswords.com/range/{prefix}` mediante `HttpsURLConnection` (timeout de 8 s y cabecera `Add-Padding: true`). El cliente valida por expresión regular que el prefijo tenga exactamente 5 caracteres hexadecimales del SHA-1 calculado localmente; las líneas con conteo `0` (relleno de privacidad) se ignoran.
+  2. **Cambio de contraseña maestra (`ChangeMasterPasswordUseCase`):** verifica la contraseña actual desenvolviendo la `DEK`, genera nueva sal aleatoria de 16 bytes y re-envuelve la misma `DEK` con `PBKDF2WithHmacSHA256` (310.000 iteraciones) y `MASTER_WRAP_AAD`, evitando re-cifrar las credenciales de Room y conservando intacta la copia biométrica en Keystore.
+  3. **Copia de seguridad cifrada SAF (`BackupJsonCodec` + `Export/ImportVaultBackupUseCase`):** fichero JSON externo con cabecera (`format="atalaya-backup"`, `version=1`, `kdf`, `iterations`, `salt`) y carga útil cifrada con `AES/GCM/NoPadding` + AAD `"atalaya:backup:v1"` derivada de la contraseña de copia (≥ 10 caracteres). Se emplea un códec JSON en Kotlin puro (RFC 8259) para permitir pruebas unitarias JVM completas sin depender de `org.json` de Android ni librerías externas. Al importar se omiten duplicados exactos y se limita el archivo a 5 MiB.
+  4. **Compatibilidad SAF con autobloqueo en `onStop`:** `VaultAutoLockViewModel.suspendLockForSystemPicker()` omite únicamente el siguiente bloqueo de `onBackground()` cuando la propia app abre el selector de documentos del sistema, pausando igualmente sensores e inactividad y restableciendo el bloqueo normal al regresar.
+- **Consecuencias:** Cero dependencias nuevas en Gradle, privacidad verificable en HIBP y portabilidad segura offline mediante SAF sin romper el autobloqueo general.
+
+---
+
 ## Modelo de amenazas breve
 
 ### Qué SÍ protege Atalaya

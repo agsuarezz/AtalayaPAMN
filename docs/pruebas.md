@@ -78,6 +78,19 @@ El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y 
 
 El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `connectedDebugAndroidTest` en Windows con JDK 25.0.1, Gradle 9.6.0 y SDK 37.0. Pasaron 97 pruebas unitarias, compiló el APK y pasaron las 13 pruebas instrumentadas en Android 15 (API 35).
 
+### Paso 8 — Ajustes completos, HIBP (k-anonymity) y copia cifrada SAF
+
+| ID | Caso | Condición | Acción | Resultado esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **UT-29** | `CheckPasswordBreachUseCaseTest` | `HibpRepository` mockeado + SHA-1 conocido | Consultar `"password"`, respuestas con padding `:0`, sin red (`IOException`) y cadena vacía | Envía exactamente prefijo `5BAA6` (5 chars), detecta filtraciones, ignora `:0` y devuelve `NetworkUnavailable` offline | Pasado (4/4) |
+| **UT-30** | `HibpApiClientTest` | Prefijos inválidos (hash completo, 4 chars, no hex, vacío) | Invocar `fetchRangeSuffixes` | Rechaza con `IllegalArgumentException` antes de abrir conexión | Pasado (1/1) |
+| **UT-31** | `BackupUseCasesTest` | Credenciales con comillas, saltos de línea, barras y Unicode | Exportar, importar con duplicado existente, contraseña errónea, formato inválido, contraseña corta y bóveda bloqueada | Round-trip íntegro sin texto claro en el fichero, omite duplicados, limpia `CharArray` y distingue errores | Pasado (3/3) |
+| **UT-32** | `ChangeMasterPasswordUseCaseTest` | Bóveda abierta con metadatos y copia biométrica | Cambiar maestra y verificar desbloqueo con antigua/nueva; probar errores y bloqueo | Re-envuelve misma `DEK` con nueva sal, conserva `biometricWrappedDek`, invalida clave antigua y limpia `CharArray` | Pasado (2/2) |
+| **UT-33** | `SettingsViewModelTest` | Casos de uso y repositorios mockeados + Turbine | Desactivar/reactivar biometría, cambiar maestra y coordinar exportar/importar SAF | Emite eventos de enrolamiento/SAF y mensajes de feedback/error correctos | Pasado (3/3) |
+| **UT-34** | `CredentialDetailViewModelTest` y `VaultAutoLockViewModelTest` | HIBP en detalle y `suspendLockForSystemPicker` | Comprobar `Compromised`/`Safe`/`NetworkUnavailable` y ciclo SAF `onBackground` | Actualiza `HibpUiState` y suprime exactamente un bloqueo para SAF manteniendo el bloqueo normal posterior | Pasado (2/2 nuevos) |
+
+El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `compileDebugAndroidTestKotlin`: pasaron las **112 pruebas unitarias** en 31 suites (15 nuevas) y compilaron el APK Debug y los tests instrumentados (`SettingsScreenTest` y `VaultScreensTest` ampliados).
+
 ### Pruebas de interfaz Compose (`androidTest`)
 | ID | Caso | Condición | Acción | Resultado esperado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |

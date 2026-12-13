@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.ulpgc.pamn.atalaya.R
 import es.ulpgc.pamn.atalaya.core.security.SecureClipboardManager
+import es.ulpgc.pamn.atalaya.domain.repository.HibpCheckResult
+import es.ulpgc.pamn.atalaya.domain.usecase.CheckPasswordBreachUseCase
 import es.ulpgc.pamn.atalaya.domain.usecase.DeleteCredentialResult
 import es.ulpgc.pamn.atalaya.domain.usecase.DeleteCredentialUseCase
 import es.ulpgc.pamn.atalaya.domain.usecase.GetCredentialByIdUseCase
@@ -24,13 +26,14 @@ import kotlinx.coroutines.launch
 
 /**
  * ViewModel del detalle de una credencial: carga el registro descifrado, gestiona
- * mostrar/ocultar contraseña, copia segura al portapapeles y confirmación de borrado.
+ * mostrar/ocultar contraseña, copia segura al portapapeles, comprobación HIBP y borrado.
  */
 @HiltViewModel
 class CredentialDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCredentialByIdUseCase: GetCredentialByIdUseCase,
     private val deleteCredentialUseCase: DeleteCredentialUseCase,
+    private val checkPasswordBreachUseCase: CheckPasswordBreachUseCase,
     private val secureClipboardManager: SecureClipboardManager
 ) : ViewModel() {
 
@@ -54,6 +57,8 @@ class CredentialDetailViewModel @Inject constructor(
             }
             when (val result = getCredentialByIdUseCase(credentialId)) {
                 is GetCredentialResult.Success -> {
+                    val passwordChanged = previous != null &&
+                        previous.credential.password != result.credential.password
                     _uiState.value = UiState.Success(
                         CredentialDetailContent(
                             credential = result.credential,
@@ -61,7 +66,12 @@ class CredentialDetailViewModel @Inject constructor(
                             showDeleteConfirmation = false,
                             isDeleting = false,
                             statusMessageRes = previous?.statusMessageRes,
-                            isStatusError = previous?.isStatusError ?: false
+                            isStatusError = previous?.isStatusError ?: false,
+                            hibpState = if (passwordChanged) {
+                                HibpUiState.Idle
+                            } else {
+                                previous?.hibpState ?: HibpUiState.Idle
+                            }
                         )
                     )
                 }
@@ -110,6 +120,25 @@ class CredentialDetailViewModel @Inject constructor(
             text = current.credential.url
         )
         showStatus(R.string.vault_status_url_copied, isError = false)
+    }
+
+    fun onCheckPasswordBreach() {
+        val current = (_uiState.value as? UiState.Success)?.data ?: return
+        if (current.hibpState == HibpUiState.Checking) return
+
+        val passwordToCheck = current.credential.password
+        updateContent { it.copy(hibpState = HibpUiState.Checking) }
+
+        viewModelScope.launch {
+            val result = checkPasswordBreachUseCase(passwordToCheck)
+            val nextHibpState = when (result) {
+                HibpCheckResult.Safe -> HibpUiState.Safe
+                is HibpCheckResult.Compromised -> HibpUiState.Compromised(result.occurrences)
+                HibpCheckResult.NetworkUnavailable -> HibpUiState.NetworkUnavailable
+                is HibpCheckResult.Error -> HibpUiState.Error
+            }
+            updateContent { it.copy(hibpState = nextHibpState) }
+        }
     }
 
     fun onDismissStatus() {

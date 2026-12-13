@@ -6,6 +6,8 @@ import es.ulpgc.pamn.atalaya.R
 import es.ulpgc.pamn.atalaya.core.security.SecureClipboardManager
 import es.ulpgc.pamn.atalaya.domain.model.Credential
 import es.ulpgc.pamn.atalaya.domain.model.CredentialCategory
+import es.ulpgc.pamn.atalaya.domain.repository.HibpCheckResult
+import es.ulpgc.pamn.atalaya.domain.usecase.CheckPasswordBreachUseCase
 import es.ulpgc.pamn.atalaya.domain.usecase.DeleteCredentialResult
 import es.ulpgc.pamn.atalaya.domain.usecase.DeleteCredentialUseCase
 import es.ulpgc.pamn.atalaya.domain.usecase.GetCredentialByIdUseCase
@@ -70,6 +72,7 @@ class CredentialDetailViewModelTest {
             savedStateHandle = SavedStateHandle(mapOf(AtalayaDestination.ARG_CREDENTIAL_ID to 10L)),
             getCredentialByIdUseCase = getUseCase,
             deleteCredentialUseCase = deleteUseCase,
+            checkPasswordBreachUseCase = mockk(),
             secureClipboardManager = clipboard
         )
         advanceUntilIdle()
@@ -109,6 +112,7 @@ class CredentialDetailViewModelTest {
             savedStateHandle = SavedStateHandle(mapOf(AtalayaDestination.ARG_CREDENTIAL_ID to 999L)),
             getCredentialByIdUseCase = getUseCase,
             deleteCredentialUseCase = mockk(),
+            checkPasswordBreachUseCase = mockk(),
             secureClipboardManager = mockk(relaxed = true)
         )
         advanceUntilIdle()
@@ -116,5 +120,47 @@ class CredentialDetailViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is UiState.Error)
         assertEquals(CredentialDetailViewModel.ERROR_NOT_FOUND, (state as UiState.Error).message)
+    }
+
+    @Test
+    fun `comprobacion HIBP actualiza estado Safe Compromised y NetworkUnavailable`() = runTest {
+        val getUseCase = mockk<GetCredentialByIdUseCase>()
+        val breachUseCase = mockk<CheckPasswordBreachUseCase>()
+        coEvery { getUseCase(10L) } returns GetCredentialResult.Success(credential)
+        coEvery { breachUseCase("CampusPassword#2026") } returnsMany listOf(
+            HibpCheckResult.Compromised(42),
+            HibpCheckResult.Safe,
+            HibpCheckResult.NetworkUnavailable
+        )
+
+        val viewModel = CredentialDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(AtalayaDestination.ARG_CREDENTIAL_ID to 10L)),
+            getCredentialByIdUseCase = getUseCase,
+            deleteCredentialUseCase = mockk(),
+            checkPasswordBreachUseCase = breachUseCase,
+            secureClipboardManager = mockk(relaxed = true)
+        )
+        advanceUntilIdle()
+
+        viewModel.onCheckPasswordBreach()
+        advanceUntilIdle()
+        assertEquals(
+            HibpUiState.Compromised(42),
+            (viewModel.uiState.value as UiState.Success).data.hibpState
+        )
+
+        viewModel.onCheckPasswordBreach()
+        advanceUntilIdle()
+        assertEquals(
+            HibpUiState.Safe,
+            (viewModel.uiState.value as UiState.Success).data.hibpState
+        )
+
+        viewModel.onCheckPasswordBreach()
+        advanceUntilIdle()
+        assertEquals(
+            HibpUiState.NetworkUnavailable,
+            (viewModel.uiState.value as UiState.Success).data.hibpState
+        )
     }
 }

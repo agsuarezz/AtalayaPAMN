@@ -143,6 +143,12 @@
     <string name="detail_error_load">[ERROR] No se pudo descifrar la credencial.</string>
     <string name="detail_error_delete">[ERROR] No se pudo eliminar la credencial.</string>
     <string name="detail_loading">[INFO] Cargando credencial cifrada...</string>
+    <string name="detail_hibp_action">Comprobar filtraciones (HIBP)</string>
+    <string name="detail_hibp_checking">[INFO] Consultando Have I Been Pwned mediante k-anonymity…</string>
+    <string name="detail_hibp_safe">[OK] Contraseña segura: no aparece en filtraciones públicas conocidas.</string>
+    <string name="detail_hibp_compromised">[AVISO] Contraseña comprometida: aparece en %1$d filtraciones públicas. Cámbiala cuanto antes.</string>
+    <string name="detail_hibp_offline">[ERROR] Sin conexión a Internet: no se pudo consultar Have I Been Pwned.</string>
+    <string name="detail_hibp_error">[ERROR] No se pudo completar la consulta a Have I Been Pwned.</string>
 
     <!-- Pantalla Formulario Crear / Editar credencial -->
     <string name="form_title_create">Nueva credencial</string>
@@ -202,4 +208,54 @@
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
+
+    <!-- Ajustes: Biometría, contraseña maestra y copia cifrada -->
+    <string name="settings_biometrics_title">Desbloqueo biométrico</string>
+    <string name="settings_biometrics_toggle">Usar huella del sistema</string>
+    <string name="settings_biometrics_enabled_hint">Clave hardware activa en Android Keystore.</string>
+    <string name="settings_biometrics_disabled_hint">Puedes activarlo con biometría fuerte del dispositivo.</string>
+    <string name="settings_biometrics_not_enrolled">Registra una huella en los ajustes de Android para activarlo.</string>
+    <string name="settings_biometrics_unavailable">Biometría fuerte no disponible en este dispositivo.</string>
+    <string name="settings_biometrics_enabled_ok">[OK] Desbloqueo biométrico activado en Keystore.</string>
+    <string name="settings_biometrics_disabled_ok">[OK] Desbloqueo biométrico desactivado y clave eliminada.</string>
+    <string name="settings_biometrics_cancelled">[INFO] Activación biométrica cancelada.</string>
+    <string name="settings_biometrics_error">[ERROR] No se pudo configurar la biometría del sistema.</string>
+
+    <string name="settings_master_title">Contraseña maestra</string>
+    <string name="settings_master_description">Re-cifra la clave de la bóveda con una nueva contraseña maestra sin alterar tus credenciales.</string>
+    <string name="settings_master_action">Cambiar contraseña maestra</string>
+    <string name="settings_master_dialog_title">Cambiar contraseña maestra</string>
+    <string name="settings_master_current_label">Contraseña actual</string>
+    <string name="settings_master_new_label">Nueva contraseña maestra</string>
+    <string name="settings_master_confirm_label">Confirmar nueva contraseña</string>
+    <string name="settings_master_confirm_action">Actualizar clave</string>
+    <string name="settings_master_changed_ok">[OK] Contraseña maestra actualizada correctamente.</string>
+    <string name="settings_master_error_current">La contraseña maestra actual es incorrecta.</string>
+    <string name="settings_master_error_short">La nueva contraseña debe tener al menos 10 caracteres.</string>
+    <string name="settings_master_error_mismatch">La nueva contraseña y su confirmación no coinciden.</string>
+    <string name="settings_master_error_generic">[ERROR] No se pudo cambiar la contraseña maestra.</string>
+
+    <string name="settings_backup_title">Copia de seguridad cifrada</string>
+    <string name="settings_backup_description">Exporta o importa tus credenciales en un archivo JSON cifrado con AES-GCM mediante el selector del sistema (sin nube).</string>
+    <string name="settings_backup_export_action">Exportar copia cifrada</string>
+    <string name="settings_backup_import_action">Importar copia cifrada</string>
+    <string name="settings_backup_export_dialog_title">Proteger copia cifrada</string>
+    <string name="settings_backup_export_dialog_hint">Elige una contraseña de al menos 10 caracteres para cifrar el archivo exportado.</string>
+    <string name="settings_backup_password_label">Contraseña de la copia</string>
+    <string name="settings_backup_password_confirm_label">Confirmar contraseña de la copia</string>
+    <string name="settings_backup_export_confirm_action">Cifrar y guardar</string>
+    <string name="settings_backup_import_dialog_title">Descifrar copia importada</string>
+    <string name="settings_backup_import_dialog_hint">Introduce la contraseña con la que se cifró el archivo seleccionado.</string>
+    <string name="settings_backup_import_confirm_action">Importar credenciales</string>
+    <string name="settings_backup_processing">[INFO] Procesando copia de seguridad cifrada…</string>
+    <string name="settings_backup_export_ok">[OK] Copia cifrada guardada (%1$d credenciales).</string>
+    <string name="settings_backup_import_ok">[OK] Importación completada: %1$d añadidas, %2$d duplicadas omitidas.</string>
+    <string name="settings_backup_cancelled">[INFO] Operación de archivo cancelada.</string>
+    <string name="settings_backup_error_short">La contraseña de la copia debe tener al menos 10 caracteres.</string>
+    <string name="settings_backup_error_mismatch">Las contraseñas de la copia no coinciden.</string>
+    <string name="settings_backup_error_password_empty">Introduce la contraseña de la copia.</string>
+    <string name="settings_backup_error_bad_password">[ERROR] Contraseña incorrecta o archivo de copia manipulado.</string>
+    <string name="settings_backup_error_invalid_format">[ERROR] El archivo seleccionado no es una copia válida de Atalaya.</string>
+    <string name="settings_backup_error_io">[ERROR] No se pudo leer o escribir el archivo de copia.</string>
+    <string name="settings_backup_error_too_large">[ERROR] El archivo seleccionado supera el tamaño máximo permitido.</string>
 </resources>

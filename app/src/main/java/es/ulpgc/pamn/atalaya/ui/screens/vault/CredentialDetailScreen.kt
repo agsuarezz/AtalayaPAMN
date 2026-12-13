@@ -32,6 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -81,6 +84,7 @@ fun CredentialDetailScreen(
         onCopyUsername = { viewModel.onCopyUsername(usernameLabel) },
         onCopyPassword = { viewModel.onCopyPassword(passwordLabel) },
         onCopyUrl = { viewModel.onCopyUrl(urlLabel) },
+        onCheckPasswordBreach = viewModel::onCheckPasswordBreach,
         onDismissStatus = viewModel::onDismissStatus,
         onRequestDelete = viewModel::onRequestDelete,
         onDismissDelete = viewModel::onDismissDelete,
@@ -103,7 +107,8 @@ fun CredentialDetailScreenContent(
     onRequestDelete: () -> Unit,
     onDismissDelete: () -> Unit,
     onConfirmDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCheckPasswordBreach: () -> Unit = {}
 ) {
     val currentCredentialId = (uiState as? UiState.Success)?.data?.credential?.id
 
@@ -333,6 +338,16 @@ fun CredentialDetailScreenContent(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
+                    HibpStatusCard(hibpState = content.hibpState)
+
+                    RetroButton(
+                        text = stringResource(R.string.detail_hibp_action),
+                        onClick = onCheckPasswordBreach,
+                        variant = RetroButtonVariant.SECONDARY,
+                        enabled = !content.isDeleting && content.hibpState != HibpUiState.Checking,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
                     RetroButton(
                         text = stringResource(R.string.detail_action_edit),
                         onClick = { onEditCredential(credential.id) },
@@ -440,4 +455,38 @@ private fun DeleteCredentialDialog(
             )
         }
     )
+}
+
+@Composable
+private fun HibpStatusCard(hibpState: HibpUiState) {
+    if (hibpState == HibpUiState.Idle) return
+
+    val colorScheme = MaterialTheme.colorScheme
+    val (text, color) = when (hibpState) {
+        HibpUiState.Idle -> return
+        HibpUiState.Checking ->
+            stringResource(R.string.detail_hibp_checking) to colorScheme.secondary
+        HibpUiState.Safe ->
+            stringResource(R.string.detail_hibp_safe) to colorScheme.primary
+        is HibpUiState.Compromised ->
+            stringResource(R.string.detail_hibp_compromised, hibpState.occurrences) to colorScheme.error
+        HibpUiState.NetworkUnavailable ->
+            stringResource(R.string.detail_hibp_offline) to colorScheme.error
+        HibpUiState.Error ->
+            stringResource(R.string.detail_hibp_error) to colorScheme.error
+    }
+
+    RetroCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        borderColor = color,
+        contentPadding = 12.dp
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = color
+        )
+    }
 }

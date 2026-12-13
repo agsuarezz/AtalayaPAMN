@@ -37,6 +37,7 @@ class VaultAutoLockViewModel @Inject constructor(
     val isUnlocked = sessionManager.isUnlocked
     private val inForeground = MutableStateFlow(false)
     private val interactions = MutableStateFlow(0L)
+    private var suspendNextBackgroundLock = false
     private val settings = settingsRepository.settings
         .retryWhen { error, _ ->
             if (error !is IOException) return@retryWhen false
@@ -61,13 +62,28 @@ class VaultAutoLockViewModel @Inject constructor(
     }
 
     fun onForeground() {
+        suspendNextBackgroundLock = false
         sessionManager.setUnlockAllowed(true)
         inForeground.value = true
     }
 
+    /**
+     * Omite un único bloqueo por `onStop` cuando la propia app abre el selector de documentos
+     * del sistema (SAF) para exportar o importar una copia cifrada.
+     */
+    fun suspendLockForSystemPicker() {
+        if (isUnlocked.value) {
+            suspendNextBackgroundLock = true
+        }
+    }
+
     fun onBackground() {
-        sessionManager.setUnlockAllowed(false)
         inForeground.value = false
+        if (suspendNextBackgroundLock) {
+            suspendNextBackgroundLock = false
+            return
+        }
+        sessionManager.setUnlockAllowed(false)
         lockVault()
     }
 

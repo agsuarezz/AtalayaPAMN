@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 fun AtalayaNavGraph(
     isVaultUnlocked: StateFlow<Boolean>,
     modifier: Modifier = Modifier,
+    onPrepareExternalPicker: () -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     val unlocked by isVaultUnlocked.collectAsState()
@@ -160,7 +161,8 @@ fun AtalayaNavGraph(
         composable(route = AtalayaDestination.Settings.route) {
             if (!unlocked) return@composable
             SettingsScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onPrepareExternalPicker = onPrepareExternalPicker
             )
         }
     }

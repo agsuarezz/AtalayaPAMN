@@ -117,4 +117,20 @@ class VaultAutoLockViewModelTest {
         assertEquals(0, proximity.subscriptionCount.value)
         verify(exactly = 1) { clipboard.clearClipboard() }
     }
+
+    @Test
+    fun `suspendLockForSystemPicker omite solo un onBackground para el selector SAF`() = runTest {
+        viewModel.onForeground()
+        session.unlock(ByteArray(32))
+        runCurrent()
+
+        viewModel.suspendLockForSystemPicker()
+        viewModel.onBackground()
+        assertTrue(viewModel.isUnlocked.value)
+
+        viewModel.onForeground()
+        viewModel.onBackground()
+        assertFalse(viewModel.isUnlocked.value)
+        verify(exactly = 1) { clipboard.clearClipboard() }
+    }
 }

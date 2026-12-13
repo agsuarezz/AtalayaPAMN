@@ -41,10 +41,14 @@ class EvaluatePasswordStrengthUseCase @Inject constructor() {
         if (hasSymbol) poolSize += SYMBOL_POOL
 
         val entropy = if (poolSize > 0) password.length * log2(poolSize.toDouble()) else 0.0
-        val meetsMinimumLength = password.length >= MIN_MASTER_PASSWORD_LENGTH
+        return fromEstimatedEntropy(length = password.length, entropy = entropy)
+    }
+
+    internal fun fromEstimatedEntropy(length: Int, entropy: Double): PasswordStrengthResult {
+        val meetsMinimumLength = length >= MIN_MASTER_PASSWORD_LENGTH
 
         val (strength, score) = if (!meetsMinimumLength) {
-            if (password.length < SHORT_LENGTH_THRESHOLD || entropy < VERY_WEAK_ENTROPY_BITS) {
+            if (length < SHORT_LENGTH_THRESHOLD || entropy < VERY_WEAK_ENTROPY_BITS) {
                 PasswordStrength.VERY_WEAK to 0
             } else {
                 PasswordStrength.WEAK to 1

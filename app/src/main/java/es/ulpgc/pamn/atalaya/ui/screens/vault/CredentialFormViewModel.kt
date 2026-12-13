@@ -90,10 +90,19 @@ class CredentialFormViewModel @Inject constructor(
     }
 
     fun onPasswordChange(value: String) {
+        updatePassword(value, hidePassword = false)
+    }
+
+    fun onUseGeneratedPassword(value: String) {
+        updatePassword(value, hidePassword = true)
+    }
+
+    private fun updatePassword(value: String, hidePassword: Boolean) {
         val strength = evaluatePasswordStrengthUseCase(value)
         updateContent {
             it.copy(
                 password = value,
+                isPasswordVisible = it.isPasswordVisible && !hidePassword,
                 strengthResult = strength,
                 passwordErrorRes = null,
                 generalErrorRes = null

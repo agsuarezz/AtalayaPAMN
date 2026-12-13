@@ -50,6 +50,15 @@ Registro de decisiones de arquitectura (ADR) y análisis de amenazas del proyect
 
 ---
 
+## ADR-004 — Generación local de contraseñas y entrega al formulario
+
+- **Contexto.** RF-07 requiere contraseñas aleatorias con longitud y conjuntos configurables, copia segura y aplicación directa al formulario.
+- **Opciones.** Reservar una posición por conjunto y barajar garantiza su presencia. Generar candidatos completos y descartar los que omiten algún conjunto permite asignar la misma probabilidad a todas las contraseñas válidas.
+- **Decisión.** Usar `SecureRandom.nextInt` sobre el alfabeto combinado y repetir la generación hasta cubrir todos los conjuntos seleccionados. La longitud inicial es de 20 caracteres y el intervalo configurable es de 10 a 64.
+- **Consecuencias.** La entropía mostrada es una cota inferior. Se calcula contando solo las contraseñas válidas en las que las primeras posiciones cubren los conjuntos en un orden fijo. Se usa el mismo indicador de fortaleza que en el formulario. La contraseña se conserva temporalmente en los ViewModels y se aplica al borrador en memoria. Solo se guarda como credencial al confirmar el formulario. La copia reutiliza el portapapeles sensible con borrado a los 30 s.
+
+---
+
 ## Modelo de amenazas breve
 
 ### Qué SÍ protege Atalaya

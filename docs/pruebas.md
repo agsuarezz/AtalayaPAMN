@@ -58,11 +58,24 @@ Documento vivo de verificación funcional, criptográfica, de accesibilidad y en
 | **UT-21** | `CredentialDetailViewModelTest` | `SavedStateHandle` con ID existente e inexistente | Cargar, mostrar/ocultar contraseña, copiar sensible, confirmar borrado | Alterna visibilidad, copia con `copySensitive`, elimina tras confirmación y maneja `NotFound` | Pasado (2/2) |
 | **UT-22** | `CredentialFormViewModelTest` | Modo creación (`-1L`) y modo edición (`8L`) | Validar campos vacíos, evaluar fortaleza, precargar y guardar | Muestra errores por campo, calcula fortaleza en vivo y conserva `createdAt` al editar | Pasado (2/2) |
 
-### Pruebas de interfaz Compose (`androidTest`, compilación verificada con `compileDebugAndroidTestKotlin`)
+### Paso 6 — Generador de contraseñas
+
 | ID | Caso | Condición | Acción | Resultado esperado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **IT-01** | `AuthScreenTest` | `AuthScreenContent` en modo Setup, Unlock (con/sin biometría) y Error | Renderizar y pulsar acciones con `createComposeRule()` | Muestra campos/fortaleza/opción biométrica, oculta botón biométrico si no disponible y dispara callbacks | Compilado (pendiente ejecución en dispositivo/emulador) |
-| **IT-02** | `VaultScreensTest` | `VaultListScreenContent`, `CredentialDetailScreenContent` y `CredentialFormScreenContent` | Renderizar lista, detalle con diálogo de borrado y formulario de alta | Muestra credenciales, máscara de contraseña, diálogo de confirmación y dispara callbacks accesibles | Compilado (pendiente ejecución en dispositivo/emulador) |
+| **UT-23** | `GeneratePasswordUseCaseTest` | Longitudes límite y distintas selecciones | Generar, comparar la estimación de entropía y probar entradas inválidas | Cubre cada conjunto seleccionado, excluye los desactivados y rechaza longitudes fuera de rango o selección vacía | Pasado (4/4) |
+| **UT-24** | `GeneratorViewModelTest` | Generador, portapapeles y dispatcher de prueba | Generar, copiar, cambiar opciones y reintentar tras un error | Emite carga, resultado o error, copia como sensible con retardo de 30 s y descarta el resultado anterior al cambiar opciones | Pasado (3/3) |
+| **UT-25** | `CredentialFormViewModelTest` | Borrador con una contraseña visible | Aplicar una contraseña generada | Sustituye y oculta la contraseña, actualiza su fortaleza y conserva los demás campos | Pasado (1/1) |
+
+El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `compileDebugAndroidTestKotlin` en Windows con JDK 25.0.1, Gradle 9.6.0 y SDK 37.0. Pasaron 88 pruebas unitarias y se compilaron el APK y las pruebas de interfaz.
+
+### Pruebas de interfaz Compose (`androidTest`)
+| ID | Caso | Condición | Acción | Resultado esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **IT-01** | `AuthScreenTest` | `AuthScreenContent` en modo Setup, Unlock (con/sin biometría) y Error | Renderizar y pulsar acciones con `createComposeRule()` | Muestra campos/fortaleza/opción biométrica, oculta botón biométrico si no disponible y dispara callbacks | Pasado (4/4, API 35) |
+| **IT-02** | `VaultScreensTest` | `VaultListScreenContent`, `CredentialDetailScreenContent` y `CredentialFormScreenContent` | Renderizar lista, detalle con diálogo de borrado y formulario de alta | Muestra credenciales, máscara de contraseña, diálogo de confirmación y dispara callbacks accesibles, incluida la apertura del generador | Pasado (3/3, API 35) |
+| **IT-03** | `GeneratorScreenTest` | Consola con y sin conjuntos seleccionados | Generar, copiar y aplicar | Sin conjuntos se deshabilita la generación. Al generar se muestra el resultado y se invocan las acciones de copia y aplicación desde los botones | Pasado (2/2, API 35) |
+
+El 13 de diciembre de 2026, `connectedDebugAndroidTest` pasó las 10 pruebas instrumentadas (9 de interfaz y 1 sobre el identificador de paquete) en un emulador Android 15 (API 35, x86_64).
 
 ---
 
@@ -80,3 +93,4 @@ Documento vivo de verificación funcional, criptográfica, de accesibilidad y en
 
 - **INC-01 (Paso 1):** `Shape.kt` no compilaba con Material 3 de Compose BOM `2026.02.01` porque el constructor de 8 argumentos de `Shapes` es `internal` y `RectangleShape` no implementa `CornerBasedShape`. **Corrección:** sustituido por `RoundedCornerShape(0.dp)` en los 5 argumentos públicos de `Shapes`.
 - **INC-02 (Paso 4):** En `AuthViewModelTest`, `coVerify { disableBiometricsUseCase() }` fallaba por milisegundos de diferencia en el argumento por defecto `nowEpochMillis = System.currentTimeMillis()`. **Corrección:** verificación mediante `disableBiometricsUseCase(any())`.
+- **CI (base del Paso 6).** El [run 9 de Android CI](https://github.com/agsuarezz/AtalayaPAMN/actions/runs/49026235240) ejecutó `testDebugUnitTest` y `assembleDebug` correctamente en `main` (`d154e73`). Quedaron avisos de Kotlin en `BiometricAvailability.kt` y de GitHub Actions sobre Node.js 20 y `setup-java@v4`.

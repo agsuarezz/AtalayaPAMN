@@ -175,4 +175,33 @@ class CredentialFormViewModelTest {
             )
         }
     }
+
+    @Test
+    fun `aplicar la contrasena generada conserva el borrador y oculta la contrasena`() {
+        val saveUseCase = mockk<SaveCredentialUseCase>()
+        val evaluateStrength = EvaluatePasswordStrengthUseCase()
+        val viewModel = CredentialFormViewModel(
+            savedStateHandle = SavedStateHandle(),
+            getCredentialByIdUseCase = mockk(),
+            saveCredentialUseCase = saveUseCase,
+            evaluatePasswordStrengthUseCase = evaluateStrength
+        )
+        viewModel.onTitleChange("Correo")
+        viewModel.onUsernameChange("usuario")
+        viewModel.onPasswordChange("Vieja")
+        viewModel.onTogglePasswordVisibility()
+        val draft = (viewModel.uiState.value as UiState.Success).data
+        val generated = "Generada!ABC123"
+
+        viewModel.onUseGeneratedPassword(generated)
+
+        assertEquals(
+            draft.copy(
+                password = generated,
+                isPasswordVisible = false,
+                strengthResult = evaluateStrength(generated)
+            ),
+            (viewModel.uiState.value as UiState.Success).data
+        )
+    }
 }

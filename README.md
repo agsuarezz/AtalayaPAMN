@@ -1,12 +1,30 @@
 # Atalaya — Gestor de contraseñas offline-first para Android
 
-Aplicación nativa para Android desarrollada en Kotlin con Jetpack Compose como trabajo final de la asignatura **Programación de Aplicaciones Móviles Nativas (PAMN)** en la Universidad de Las Palmas de Gran Canaria (ULPGC).
+Aplicación nativa para Android desarrollada en Kotlin con Jetpack Compose como trabajo final de la asignatura **Programación de Aplicaciones Móviles Nativas (PAMN)** en la Universidad de Las Palmas de Gran Canaria (ULPGC) — **Grupo de prácticas 30**.
 
 ## Autores
-- **Álvaro García Suárez** (Integrante A)
-- **Marcos González Gómez** (Integrante B)
+- **Álvaro García Suárez** (Integrante A — `@agsuarezz`)
+- **Marcos González Gómez** (Integrante B — `@mgz00`)
 
 Repositorio oficial: https://github.com/agsuarezz/AtalayaPAMN.git
+
+---
+
+## Capturas de la aplicación
+
+Capturas obtenidas ejecutando Atalaya en emulador Android con datos ficticios de demostración (`FLAG_SECURE` deshabilitado únicamente en local durante la captura):
+
+| Arranque (`BootScreen`) | Alta de contraseña maestra | Desbloqueo de bóveda |
+| :---: | :---: | :---: |
+| ![Arranque](docs/capturas/01-boot.png) | ![Alta de maestra](docs/capturas/02-setup.png) | ![Acceso a bóveda](docs/capturas/08-unlock.png) |
+
+| Bóveda local y filtros | Detalle y comprobación HIBP | Generador (entropía 122 bits) |
+| :---: | :---: | :---: |
+| ![Lista de bóveda](docs/capturas/03-boveda-lista.png) | ![Detalle de credencial](docs/capturas/04-detalle-credencial.png) | ![Generador de claves](docs/capturas/06-generador.png) |
+
+| Formulario de credencial | Ajustes: biometría y sensores | Ajustes: CRT y backup SAF |
+| :---: | :---: | :---: |
+| ![Nueva credencial](docs/capturas/05-nueva-credencial.png) | ![Ajustes de seguridad](docs/capturas/07-ajustes.png) | ![Copia cifrada y CRT](docs/capturas/07b-ajustes-backup.png) |
 
 ---
 
@@ -23,7 +41,7 @@ Atalaya ofrece una bóveda de contraseñas **100 % local (offline-first)** con i
 - **Copia de seguridad cifrada:** Exportación e importación mediante Storage Access Framework (SAF).
 - **Accesibilidad:** Contraste WCAG AA, áreas táctiles ≥ 48 dp, texto escalable (`sp`), etiquetas limpias para TalkBack y respeto al ajuste de animaciones reducidas.
 
-> **Estado actual:** Implementación completa de los 9 pasos (esqueleto, cifrado AES-GCM + PBKDF2 + Keystore, Room cifrado, biometría `CryptoObject`, CRUD con búsqueda/filtros y portapapeles a 30 s, generador de contraseñas, sensores y autobloqueo, ajustes completos con HIBP k-anonymity y copia cifrada SAF, y pulido de UI/accesibilidad con tests finales). El registro de pruebas y validaciones en dispositivo físico se mantiene en [Pruebas](docs/pruebas.md).
+> **Estado actual:** Versión completa de entrega (`115` pruebas unitarias JVM en `34` suites con `0` warnings Kotlin, pruebas instrumentadas `androidTest` en emulador Android 15 y validación física completa en Samsung Galaxy A55 — Android 15). El detalle completo de pruebas está en [Pruebas](docs/pruebas.md).
 
 ---
 
@@ -56,31 +74,42 @@ La aplicación sigue **MVVM + Clean Architecture por capas** en un único módul
 - `core/`: Cifrado, Keystore, biometría, portapapeles seguro y `DispatcherProvider` inyectable.
 - `di/`: Módulos de Hilt.
 
-Más detalle sobre requisitos, decisiones técnicas y trazabilidad en [`docs/`](docs/):
+Más detalle sobre requisitos, decisiones técnicas, pruebas, memoria y trazabilidad en [`docs/`](docs/):
 - [`docs/requisitos.md`](docs/requisitos.md)
 - [`docs/decisiones.md`](docs/decisiones.md)
+- [`docs/pruebas.md`](docs/pruebas.md)
 - [`docs/uso-ia.md`](docs/uso-ia.md)
+- [`docs/memoria/`](docs/memoria/) y PDF de memoria técnica: [`docs/memoria/Atalaya_Memoria_PAMN.pdf`](docs/memoria/Atalaya_Memoria_PAMN.pdf)
 
 ---
 
-## Configuración, compilación y tests
+## Configuración, compilación, ejecución y tests
 
 ### Requisitos previos
-- Android Studio actualizado con JDK 25 (gestionado mediante Gradle Toolchain / `gradle-daemon-jvm.properties`) y Android SDK con API 37.
+- Android Studio actualizado con JDK 25 (gestionado mediante Gradle Toolchain / `gradle-daemon-jvm.properties`) y Android SDK con API 37 (compilación compatible desde `minSdk 26`).
+- Emulador Android o dispositivo físico con depuración USB activada.
 
 ### Comandos principales
 ```bash
-# Ejecutar tests unitarios
+# Ejecutar tests unitarios (JVM)
 ./gradlew testDebugUnitTest
 
 # Compilar APK de depuración
 ./gradlew assembleDebug
+
+# Instalar y ejecutar en emulador o móvil conectado
+./gradlew installDebug
+
+# Ejecutar pruebas instrumentadas (requiere emulador o dispositivo conectado)
+./gradlew connectedDebugAndroidTest
 ```
 
 En Windows (PowerShell):
 ```powershell
 .\gradlew.bat testDebugUnitTest
 .\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+.\gradlew.bat connectedDebugAndroidTest
 ```
 
 ---

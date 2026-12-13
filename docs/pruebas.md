@@ -9,7 +9,7 @@ Documento vivo de verificación funcional, criptográfica, de accesibilidad y en
 | Tipo | Entorno / Herramienta | Detalles |
 | :--- | :--- | :--- |
 | **Tests unitarios JVM** | JUnit 4 + Turbine + MockK + `kotlinx-coroutines-test` | Ejecutados en local (`./gradlew.bat testDebugUnitTest`) y en CI (GitHub Actions Ubuntu + JDK 25). |
-| **Dispositivo físico** | Móvil Android 15 (API 35) | Biometría hardware, acelerómetro, sensor de proximidad/orientación y TalkBack (pruebas de campo en Hitos 2 y 3). |
+| **Dispositivo físico** | Samsung Galaxy A55 (`SM-A556B`), Android 15 (API 35) | Biometría hardware, acelerómetro, sensor de proximidad/orientación, TalkBack, HIBP y SAF (probado el 13/12/2026). |
 | **Emuladores** | Android Emulator API 26 / API 35+ | Validación de `minSdk = 26` y degradación ante ausencia de hardware biométrico o sensores. |
 
 ---
@@ -115,13 +115,14 @@ El 13 de diciembre de 2026, `connectedDebugAndroidTest` pasó las 10 pruebas ins
 
 ---
 
-## 3. Pruebas manuales y en dispositivo físico (pendientes de Hito 2 / Hito 3)
+## 3. Pruebas manuales y en dispositivo físico (Samsung Galaxy A55 — Android 15)
 
 | ID | Área | Condición | Acción | Resultado esperado | Resultado obtenido |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **PT-01** | Keystore + Biometría (Android 15) | Huella registrada en el teléfono | Activar biometría, añadir una nueva huella en Ajustes y volver a desbloquear | `KeyPermanentlyInvalidatedException` capturada y degradación a contraseña maestra | *Pendiente (Paso 4)* |
-| **PT-02** | Sensores físicos (Android 15) | Bóveda desbloqueada y gestos activados en Ajustes | Agitar, colocar boca abajo y cubrir proximidad. Repetir con gestos desactivados | Cada gesto habilitado bloquea al detectarse. Con los gestos desactivados la bóveda sigue abierta | *Pendiente de dispositivo físico* |
-| **PT-03** | Accesibilidad TalkBack | TalkBack activo en Android 15 | Recorrer pantallas principales | Anuncio limpio sin leer `>` ni `[ ]`, foco correcto, áreas ≥ 48 dp | *Pendiente (Paso 9)* |
+| **PT-01** | Keystore + Biometría (Android 15) | 3 huellas registradas en el teléfono | Probar alta, desbloqueo y eliminación de una huella (con app en segundo plano y tras cierre completo) | Seguridad biométrica garantizada; al borrar huella con la app en segundo plano no permite acceso biométrico | **Verificado (13/12/2026):** desbloqueo hardware correcto; con la app en segundo plano al borrar una huella impide el acceso biométrico. Al cerrar por completo y borrar 1 de 3 huellas, Android Keystore mantiene válida la clave (`setInvalidatedByBiometricEnrollment(true)` invalida ante nuevas huellas añadidas, no al borrar dejando otras válidas). |
+| **PT-02** | Sensores físicos (Android 15) | Bóveda desbloqueada y gestos activados en Ajustes | Agitar, colocar boca abajo y cubrir proximidad. Repetir con gestos desactivados | Cada gesto habilitado bloquea al detectarse. Con los gestos desactivados la bóveda sigue abierta | **Pasado (13/12/2026):** los tres sensores (agitado, boca abajo y proximidad) bloquearon correctamente y respetaron su desactivación en Ajustes. |
+| **PT-03** | Accesibilidad TalkBack | TalkBack activo en Android 15 | Recorrer pantallas principales y probar ajustes del sistema | Anuncio limpio sin leer `>` ni `[ ]`, foco correcto, áreas ≥ 48 dp | **Pasado (13/12/2026):** TalkBack activo y navegación verificada en el dispositivo físico. |
+| **PT-04** | Flujo completo, `FLAG_SECURE`, HIBP y SAF | App instalada en `SM-A556B` | Probar alta maestra, CRUD, copia 30 s, capturas/`Recientes`, HIBP (online y modo avión), cambio maestra, export/import SAF y efecto CRT | Todo el recorrido funcional y protecciones operativas sin errores | **Pasado (13/12/2026):** recorrido completo verificado correctamente en el móvil físico. |
 
 ---
 

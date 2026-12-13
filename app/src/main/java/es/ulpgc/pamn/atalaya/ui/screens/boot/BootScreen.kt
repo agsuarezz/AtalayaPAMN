@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import es.ulpgc.pamn.atalaya.R
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import kotlinx.coroutines.delay
 
 /**
@@ -91,7 +92,7 @@ fun BootScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 lines.take(visibleLines).forEach { line ->
-                    Text(
+                    RetroLogText(
                         text = line,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

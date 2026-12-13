@@ -6,9 +6,15 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import es.ulpgc.pamn.atalaya.ui.components.ScanlineOverlay
 import es.ulpgc.pamn.atalaya.ui.navigation.AtalayaNavGraph
 import es.ulpgc.pamn.atalaya.ui.navigation.VaultAutoLockViewModel
 import es.ulpgc.pamn.atalaya.ui.theme.AtalayaTheme
@@ -35,11 +41,15 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = darkBarStyle
         )
         setContent {
+            val scanlinesEnabled by autoLockViewModel.scanlinesEnabled.collectAsStateWithLifecycle()
             AtalayaTheme {
-                AtalayaNavGraph(
-                    isVaultUnlocked = autoLockViewModel.isUnlocked,
-                    onPrepareExternalPicker = autoLockViewModel::suspendLockForSystemPicker
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AtalayaNavGraph(
+                        isVaultUnlocked = autoLockViewModel.isUnlocked,
+                        onPrepareExternalPicker = autoLockViewModel::suspendLockForSystemPicker
+                    )
+                    ScanlineOverlay(enabled = scanlinesEnabled)
+                }
             }
         }
     }

@@ -57,6 +57,7 @@ import es.ulpgc.pamn.atalaya.domain.model.PasswordStrengthResult
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTextField
 import es.ulpgc.pamn.atalaya.ui.components.RetroToggleRow
 import es.ulpgc.pamn.atalaya.ui.components.RetroTopBar
@@ -167,6 +168,7 @@ fun SettingsScreen(
         onNavigateBack = onNavigateBack,
         onTriggerChange = viewModel::onTriggerChange,
         onInactivityTimeoutChange = viewModel::onInactivityTimeoutChange,
+        onScanlinesChange = viewModel::onScanlinesChange,
         onBiometricToggle = viewModel::onBiometricToggle,
         onOpenChangeMasterPassword = viewModel::onOpenChangeMasterPasswordDialog,
         onSubmitChangeMasterPassword = viewModel::onSubmitChangeMasterPassword,
@@ -191,6 +193,7 @@ fun SettingsScreenContent(
     onTriggerChange: (AutoLockTrigger, Boolean) -> Unit,
     onInactivityTimeoutChange: (InactivityTimeout) -> Unit,
     modifier: Modifier = Modifier,
+    onScanlinesChange: (Boolean) -> Unit = {},
     onBiometricToggle: (Boolean) -> Unit = {},
     onOpenChangeMasterPassword: () -> Unit = {},
     onSubmitChangeMasterPassword: (current: String, newPassword: String, confirm: String) -> Unit = { _, _, _ -> },
@@ -248,6 +251,10 @@ fun SettingsScreenContent(
                     )
                     SensorSettings(content, onTriggerChange)
                     InactivitySettings(content.settings.inactivityTimeout, onInactivityTimeoutChange)
+                    AppearanceSettingsCard(
+                        scanlinesEnabled = content.settings.scanlinesEnabled,
+                        onScanlinesChange = onScanlinesChange
+                    )
                     BackupSettingsCard(
                         isBusy = content.backupBusy,
                         onExportClick = onOpenExportBackup,
@@ -302,9 +309,7 @@ private fun SettingsFeedbackBanner(
     }
 
     RetroCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth(),
         borderColor = color,
         contentPadding = 12.dp
     ) {
@@ -312,10 +317,11 @@ private fun SettingsFeedbackBanner(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            RetroLogText(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = color,
+                isLiveRegion = true,
                 modifier = Modifier.weight(1f)
             )
             IconButton(
@@ -430,6 +436,28 @@ private fun BackupSettingsCard(
                 enabled = !isBusy,
                 variant = RetroButtonVariant.SECONDARY,
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppearanceSettingsCard(
+    scanlinesEnabled: Boolean,
+    onScanlinesChange: (Boolean) -> Unit
+) {
+    RetroCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.settings_appearance_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
+            )
+            RetroToggleRow(
+                label = stringResource(R.string.settings_scanlines_toggle),
+                checked = scanlinesEnabled,
+                supportingText = stringResource(R.string.settings_scanlines_hint),
+                onCheckedChange = onScanlinesChange
             )
         }
     }

@@ -32,8 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -43,6 +43,7 @@ import es.ulpgc.pamn.atalaya.R
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTopBar
 import es.ulpgc.pamn.atalaya.ui.state.UiState
 import java.text.DateFormat
@@ -212,10 +213,11 @@ fun CredentialDetailScreenContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                RetroLogText(
                                     text = stringResource(content.statusMessageRes),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = color,
+                                    isLiveRegion = true,
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(
@@ -236,7 +238,8 @@ fun CredentialDetailScreenContent(
                         Text(
                             text = credential.title,
                             style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.semantics { heading() }
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -263,6 +266,7 @@ fun CredentialDetailScreenContent(
                         }
                     )
 
+                    val hiddenPasswordCd = stringResource(R.string.detail_password_hidden_cd)
                     DetailFieldCard(
                         label = stringResource(R.string.detail_field_password),
                         value = if (content.isPasswordVisible) {
@@ -270,6 +274,7 @@ fun CredentialDetailScreenContent(
                         } else {
                             stringResource(R.string.detail_password_masked)
                         },
+                        valueContentDescription = if (content.isPasswordVisible) null else hiddenPasswordCd,
                         trailingActions = {
                             IconButton(
                                 onClick = onTogglePasswordVisibility,
@@ -381,6 +386,7 @@ fun CredentialDetailScreenContent(
 private fun DetailFieldCard(
     label: String,
     value: String,
+    valueContentDescription: String? = null,
     trailingActions: @Composable () -> Unit = {}
 ) {
     RetroCard(
@@ -401,7 +407,12 @@ private fun DetailFieldCard(
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = if (valueContentDescription != null) {
+                        Modifier.semantics { contentDescription = valueContentDescription }
+                    } else {
+                        Modifier
+                    }
                 )
             }
             trailingActions()
@@ -477,16 +488,15 @@ private fun HibpStatusCard(hibpState: HibpUiState) {
     }
 
     RetroCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth(),
         borderColor = color,
         contentPadding = 12.dp
     ) {
-        Text(
+        RetroLogText(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = color
+            color = color,
+            isLiveRegion = true
         )
     }
 }

@@ -11,4 +11,6 @@ interface AutoLockSettingsRepository {
     suspend fun setTriggerEnabled(trigger: AutoLockTrigger, enabled: Boolean)
 
     suspend fun setInactivityTimeout(timeout: InactivityTimeout)
+
+    suspend fun setScanlinesEnabled(enabled: Boolean)
 }

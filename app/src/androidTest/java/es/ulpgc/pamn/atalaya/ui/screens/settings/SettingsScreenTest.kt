@@ -54,6 +54,7 @@ class SettingsScreenTest {
     @Test
     fun muestraBiometriaCambioMaestraYCopiaCifrada() {
         var biometricToggled: Boolean? = null
+        var scanlinesToggled: Boolean? = null
         var changeMasterClicked = false
         var exportClicked = false
         var importClicked = false
@@ -72,6 +73,7 @@ class SettingsScreenTest {
                     onNavigateBack = {},
                     onTriggerChange = { _, _ -> },
                     onInactivityTimeoutChange = {},
+                    onScanlinesChange = { scanlinesToggled = it },
                     onBiometricToggle = { biometricToggled = it },
                     onOpenChangeMasterPassword = { changeMasterClicked = true },
                     onOpenExportBackup = { exportClicked = true },
@@ -82,11 +84,13 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText("Usar huella del sistema").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Cambiar contraseña maestra").performScrollTo().performClick()
+        composeRule.onNodeWithText("Efecto CRT (líneas de escaneo)").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Exportar copia cifrada").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Importar copia cifrada").performScrollTo().performClick()
 
         composeRule.runOnIdle {
             assertEquals(false, biometricToggled)
+            assertEquals(true, scanlinesToggled)
             assertEquals(true, changeMasterClicked)
             assertEquals(true, exportClicked)
             assertEquals(true, importClicked)

@@ -35,8 +35,8 @@ Registro de decisiones de arquitectura (ADR) y análisis de amenazas del proyect
   2. Estilizado ad-hoc por pantalla o tipografías pixeladas tipo CRT (p. ej. VT323) difíciles de leer con escalado grande del sistema.
 - **Decisión:** Se adopta la **Opción 1** centralizada en `ui/theme/` y `ui/components/` usando **JetBrains Mono** (SIL OFL 1.1), pantalla inicial *boot* breve y efecto *scanlines* opcional sutil.
 - **Consecuencias:**
-  - *Positivas:* Contraste superior a 4,5:1 garantizado, lectura clara incluso con tamaño de texto ampliado (`sp`), botones de al menos `48.dp` y adornos visuales (`>`, `[ ]`) ocultos o sustituidos en TalkBack mediante `semantics`.
-  - *Compromiso obligatorio:* La pantalla *boot* y cualquier animación se saltan o desactivan automáticamente cuando `ANIMATOR_DURATION_SCALE == 0f` en el sistema.
+  - *Positivas:* Contraste superior a 4,5:1 garantizado (verificado automáticamente en `WcagContrastTest`), lectura clara incluso con tamaño de texto ampliado (`sp`), botones de al menos `48.dp` y adornos visuales (`>`, `[ ]`, `[OK]`, `[INFO]`, `[ERROR]`, `[AVISO]`) ocultos o sustituidos en TalkBack mediante `RetroLogText` y `semantics`.
+  - *Compromiso obligatorio:* La pantalla *boot* y la superposición opcional `ScanlineOverlay` (desactivada por defecto en Ajustes y marcada `clearAndSetSemantics {}`) se saltan o desactivan automáticamente cuando `ANIMATOR_DURATION_SCALE == 0f` en el sistema. La contraseña enmascarada anuncia «Contraseña oculta» en lugar de leer viñetas repetidas.
 
 ---
 

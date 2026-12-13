@@ -20,6 +20,7 @@ import es.ulpgc.pamn.atalaya.core.security.BiometricAvailability
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTextField
 
 /** Contenido de la pantalla para desbloquear una bóveda ya inicializada. */
@@ -53,7 +54,7 @@ fun VaultUnlockContent(
                 else -> null
             }
             if (biometricNoticeRes != null) {
-                Text(
+                RetroLogText(
                     text = stringResource(biometricNoticeRes),
                     style = MaterialTheme.typography.labelMedium,
                     color = colorScheme.onSurfaceVariant

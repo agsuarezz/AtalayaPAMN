@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +33,7 @@ import es.ulpgc.pamn.atalaya.core.security.findFragmentActivity
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTopBar
 import es.ulpgc.pamn.atalaya.ui.state.UiState
 
@@ -143,13 +147,17 @@ fun AuthScreenContent(
     ) { innerPadding ->
         when (uiState) {
             UiState.Loading -> {
+                val loadingCd = stringResource(R.string.auth_loading_cd)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { contentDescription = loadingCd }
+                    )
                 }
             }
 
@@ -165,10 +173,11 @@ fun AuthScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                         borderColor = MaterialTheme.colorScheme.error
                     ) {
-                        Text(
+                        RetroLogText(
                             text = stringResource(R.string.auth_error_load_state),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            isLiveRegion = true
                         )
                         if (uiState.message.isNotBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
@@ -194,6 +203,7 @@ fun AuthScreenContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
+                        .imePadding()
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {

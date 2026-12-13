@@ -19,7 +19,7 @@ interface BiometricAvailabilityChecker {
 
 /** Implementación AndroidX respaldada por [BiometricManager] con `BIOMETRIC_STRONG`. */
 class AndroidBiometricAvailabilityChecker @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) : BiometricAvailabilityChecker {
 
     override fun checkAvailability(): BiometricAvailability {

@@ -24,7 +24,8 @@ class DataStoreAutoLockSettingsRepository @Inject constructor(
             AutoLockSettings(
                 enabledTriggers = TRIGGER_KEYS.filterValues { preferences[it] == true }.keys,
                 inactivityTimeout = InactivityTimeout.entries.firstOrNull { it.seconds == seconds }
-                    ?: InactivityTimeout.TWO_MINUTES
+                    ?: InactivityTimeout.TWO_MINUTES,
+                scanlinesEnabled = preferences[SCANLINES_ENABLED] == true
             )
         }
 
@@ -36,8 +37,13 @@ class DataStoreAutoLockSettingsRepository @Inject constructor(
         dataStore.edit { it[INACTIVITY_SECONDS] = timeout.seconds }
     }
 
+    override suspend fun setScanlinesEnabled(enabled: Boolean) {
+        dataStore.edit { it[SCANLINES_ENABLED] = enabled }
+    }
+
     private companion object {
         val INACTIVITY_SECONDS = intPreferencesKey("inactivity_seconds")
+        val SCANLINES_ENABLED = booleanPreferencesKey("scanlines_enabled")
         val TRIGGER_KEYS = mapOf(
             AutoLockTrigger.SHAKE to booleanPreferencesKey("shake"),
             AutoLockTrigger.FACE_DOWN to booleanPreferencesKey("face_down"),

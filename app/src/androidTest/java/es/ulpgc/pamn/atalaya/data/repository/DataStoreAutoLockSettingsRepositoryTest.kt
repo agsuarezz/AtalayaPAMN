@@ -34,8 +34,10 @@ class DataStoreAutoLockSettingsRepositoryTest {
             assertEquals(AutoLockSettings(), repository.settings.first())
             val sensorChange = launch { repository.setTriggerEnabled(AutoLockTrigger.POCKET, true) }
             val timeoutChange = launch { repository.setInactivityTimeout(InactivityTimeout.ONE_MINUTE) }
+            val scanlinesChange = launch { repository.setScanlinesEnabled(true) }
             sensorChange.join()
             timeoutChange.join()
+            scanlinesChange.join()
         } finally {
             initialJob.cancelAndJoin()
         }
@@ -45,7 +47,11 @@ class DataStoreAutoLockSettingsRepositoryTest {
             val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + reopenedJob)) { file }
             val repository = DataStoreAutoLockSettingsRepository(store)
             assertEquals(
-                AutoLockSettings(setOf(AutoLockTrigger.POCKET), InactivityTimeout.ONE_MINUTE),
+                AutoLockSettings(
+                    enabledTriggers = setOf(AutoLockTrigger.POCKET),
+                    inactivityTimeout = InactivityTimeout.ONE_MINUTE,
+                    scanlinesEnabled = true
+                ),
                 repository.settings.first()
             )
         } finally {

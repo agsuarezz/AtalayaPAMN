@@ -71,7 +71,7 @@ fun RetroButton(
             containerColor = containerColor,
             contentColor = contentColor,
             disabledContainerColor = colorScheme.surfaceVariant,
-            disabledContentColor = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            disabledContentColor = colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 0.dp,

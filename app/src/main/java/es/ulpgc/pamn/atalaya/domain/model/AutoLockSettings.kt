@@ -13,8 +13,9 @@ enum class InactivityTimeout(val seconds: Int) {
     FIVE_MINUTES(300)
 }
 
-/** Preferencias locales de autobloqueo. Los gestos se activan desde ajustes. */
+/** Preferencias locales de autobloqueo y apariencia retro. Los gestos y scanlines empiezan desactivados. */
 data class AutoLockSettings(
     val enabledTriggers: Set<AutoLockTrigger> = emptySet(),
-    val inactivityTimeout: InactivityTimeout = InactivityTimeout.TWO_MINUTES
+    val inactivityTimeout: InactivityTimeout = InactivityTimeout.TWO_MINUTES,
+    val scanlinesEnabled: Boolean = false
 )

@@ -91,6 +91,16 @@ El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y 
 
 El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `compileDebugAndroidTestKotlin`: pasaron las **112 pruebas unitarias** en 31 suites (15 nuevas) y compilaron el APK Debug y los tests instrumentados (`SettingsScreenTest` y `VaultScreensTest` ampliados).
 
+### Paso 9 — Pulido de UI, accesibilidad (WCAG AA, TalkBack) y tests finales
+
+| ID | Caso | Condición | Acción | Resultado esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **UT-35** | `WcagContrastTest` | Todos los pares texto/fondo de `Color.kt` (incluyendo deshabilitado al 85 %) | Calcular relación de contraste W3C WCAG 2.1 | Todos los pares cumplen `>= 4.5:1` | Pasado (1/1) |
+| **UT-36** | `RetroLogTextTest` | Mensajes con `[OK]`, `[INFO]`, `[ERROR]`, `[AVISO]` y texto plano | Invocar `stripTerminalPrefix` | TalkBack recibe el texto limpio sin corchetes ni prefijos decorativos | Pasado (1/1) |
+| **UT-37** | `VaultEndToEndFlowTest` | Criptografía real (PBKDF2 310.000 iteraciones + AES-GCM + AAD + sesión + portapapeles 30 s + backup SAF) | Recorrido completo: maestra → alta/edición → búsqueda → copia 30 s → exportar → cambiar maestra → bloquear → desbloquear → borrar → importar | Todo el ciclo extremo a extremo pasa íntegro con datos cifrados en reposo | Pasado (1/1) |
+
+El 13 de diciembre de 2026 se ejecutaron `testDebugUnitTest`, `assembleDebug` y `compileDebugAndroidTestKotlin` sin warnings de compilación Kotlin: pasaron las **115 pruebas unitarias** en 34 suites (0 fallos, 0 omitidos) y compilaron el APK Debug y todas las pruebas instrumentadas (`DataStoreAutoLockSettingsRepositoryTest` y `SettingsScreenTest` ampliados con `scanlinesEnabled`).
+
 ### Pruebas de interfaz Compose (`androidTest`)
 | ID | Caso | Condición | Acción | Resultado esperado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |

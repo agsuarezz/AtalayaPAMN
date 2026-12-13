@@ -26,11 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -41,6 +38,7 @@ import es.ulpgc.pamn.atalaya.core.security.BiometricAvailability
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTextField
 
 /** Contenido de la pantalla para el alta inicial de contraseña maestra y biometría opcional. */
@@ -64,7 +62,7 @@ fun MasterPasswordSetupContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         RetroCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
+            RetroLogText(
                 text = stringResource(R.string.auth_setup_intro_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = colorScheme.primary
@@ -264,15 +262,14 @@ internal fun AuthStatusBanner(
     }
 
     RetroCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth(),
         borderColor = borderColor
     ) {
-        Text(
+        RetroLogText(
             text = stringResource(status.messageRes),
             style = MaterialTheme.typography.bodyMedium,
-            color = textColor
+            color = textColor,
+            isLiveRegion = true
         )
     }
 }

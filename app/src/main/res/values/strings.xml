@@ -7,6 +7,8 @@
     <string name="status_prefix_ok">[OK]</string>
     <string name="status_prefix_info">[INFO]</string>
     <string name="auth_action_retry">Reintentar</string>
+    <string name="auth_loading_cd">Cargando estado de la bóveda</string>
+    <string name="detail_password_hidden_cd">Contraseña oculta</string>
 
     <!-- Pantalla Boot -->
     <string name="boot_header">ATALAYA KERNEL SECURE v1.0</string>
@@ -258,4 +260,9 @@
     <string name="settings_backup_error_invalid_format">[ERROR] El archivo seleccionado no es una copia válida de Atalaya.</string>
     <string name="settings_backup_error_io">[ERROR] No se pudo leer o escribir el archivo de copia.</string>
     <string name="settings_backup_error_too_large">[ERROR] El archivo seleccionado supera el tamaño máximo permitido.</string>
+
+    <!-- Ajustes: Apariencia retro -->
+    <string name="settings_appearance_title">Apariencia retro</string>
+    <string name="settings_scanlines_toggle">Efecto CRT (líneas de escaneo)</string>
+    <string name="settings_scanlines_hint">Superposición sutil desactivada automáticamente si el sistema reduce animaciones.</string>
 </resources>

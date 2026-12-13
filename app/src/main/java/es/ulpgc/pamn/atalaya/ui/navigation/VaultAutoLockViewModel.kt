@@ -46,6 +46,11 @@ class VaultAutoLockViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AutoLockSettings())
 
+    val scanlinesEnabled = settings
+        .map { it.scanlinesEnabled }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     init {
         viewModelScope.launch {
             combine(inForeground, isUnlocked) { visible, unlocked -> visible && unlocked }

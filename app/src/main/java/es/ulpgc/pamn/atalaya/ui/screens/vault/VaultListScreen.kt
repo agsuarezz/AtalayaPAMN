@@ -49,6 +49,7 @@ import es.ulpgc.pamn.atalaya.domain.model.CredentialCategory
 import es.ulpgc.pamn.atalaya.ui.components.RetroButton
 import es.ulpgc.pamn.atalaya.ui.components.RetroButtonVariant
 import es.ulpgc.pamn.atalaya.ui.components.RetroCard
+import es.ulpgc.pamn.atalaya.ui.components.RetroLogText
 import es.ulpgc.pamn.atalaya.ui.components.RetroTextField
 import es.ulpgc.pamn.atalaya.ui.components.RetroTopBar
 import es.ulpgc.pamn.atalaya.ui.state.UiState
@@ -169,7 +170,7 @@ fun VaultListScreenContent(
                     verticalArrangement = Arrangement.Center
                 ) {
                     RetroCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(
+                        RetroLogText(
                             text = stringResource(R.string.vault_loading),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.secondary
@@ -190,10 +191,11 @@ fun VaultListScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                         borderColor = MaterialTheme.colorScheme.error
                     ) {
-                        Text(
+                        RetroLogText(
                             text = stringResource(R.string.vault_error_load),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            isLiveRegion = true
                         )
                     }
                     RetroButton(
@@ -293,10 +295,11 @@ private fun VaultListBody(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        RetroLogText(
                             text = stringResource(content.statusBanner.messageRes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = textColor,
+                            isLiveRegion = true,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
@@ -316,7 +319,7 @@ private fun VaultListBody(
 
         if (content.totalCount > 0) {
             item(key = "count_summary") {
-                Text(
+                RetroLogText(
                     text = stringResource(
                         R.string.vault_count_summary,
                         content.credentials.size,
@@ -331,7 +334,7 @@ private fun VaultListBody(
         if (content.totalCount == 0) {
             item(key = "empty_vault") {
                 RetroCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
+                    RetroLogText(
                         text = stringResource(R.string.vault_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
@@ -350,7 +353,7 @@ private fun VaultListBody(
                     modifier = Modifier.fillMaxWidth(),
                     borderColor = MaterialTheme.colorScheme.secondary
                 ) {
-                    Text(
+                    RetroLogText(
                         text = stringResource(R.string.vault_no_results_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.secondary

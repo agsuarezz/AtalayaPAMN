@@ -190,6 +190,10 @@ class SettingsViewModel @Inject constructor(
         persist { repository.setInactivityTimeout(timeout) }
     }
 
+    fun onScanlinesChange(enabled: Boolean) {
+        persist { repository.setScanlinesEnabled(enabled) }
+    }
+
     fun onBiometricToggle(enabled: Boolean) {
         val current = panelState.value
         if (current.biometricBusy || current.biometricAvailability != BiometricAvailability.AVAILABLE) {

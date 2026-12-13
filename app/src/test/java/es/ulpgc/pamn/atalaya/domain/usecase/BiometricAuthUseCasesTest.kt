@@ -173,7 +173,7 @@ class BiometricAuthUseCasesTest {
         sessionManager.withDek { active ->
             assertArrayEquals(dek, active)
         }
-        LockVaultUseCase(sessionManager).invoke()
+        LockVaultUseCase(sessionManager, mockk(relaxed = true)).invoke()
         assertFalse(sessionManager.isUnlocked.value)
     }
 

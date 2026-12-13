@@ -20,16 +20,23 @@ class DefaultSecureClipboardManagerTest {
     private class FakeClipboardBackend : ClipboardBackend {
         var lastLabel: String? = null
         var currentText: String? = null
+            set(value) {
+                field = value
+                ownerToken = null
+            }
         var lastSensitive: Boolean = false
         var clearCount: Int = 0
+        var canRead = true
+        private var ownerToken: String? = null
 
-        override fun writeClip(label: String, text: String, sensitive: Boolean) {
+        override fun writeClip(label: String, text: String, sensitiveToken: String?) {
             lastLabel = label
             currentText = text
-            lastSensitive = sensitive
+            ownerToken = sensitiveToken
+            lastSensitive = sensitiveToken != null
         }
 
-        override fun readCurrentText(): String? = currentText
+        override fun readSensitiveToken(): String? = ownerToken.takeIf { canRead }
 
         override fun clearClip() {
             currentText = null
@@ -137,5 +144,34 @@ class DefaultSecureClipboardManagerTest {
         assertThrows(IllegalArgumentException::class.java) {
             manager.copySensitive("Contraseña", "abc", autoClearDelayMillis = 0L)
         }
+    }
+
+    @Test
+    fun `bloquear respeta una copia ajena aunque tenga el mismo texto`() = runTest {
+        val backend = FakeClipboardBackend()
+        val manager = DefaultSecureClipboardManager(backend, testDispatchers(StandardTestDispatcher(testScheduler)))
+        manager.copySensitive("Contraseña", "MismoTexto")
+        backend.currentText = "MismoTexto"
+
+        manager.clearClipboard()
+
+        assertEquals("MismoTexto", backend.currentText)
+        assertEquals(0, backend.clearCount)
+    }
+
+    @Test
+    fun `reintenta el borrado pendiente tras recuperar acceso al portapapeles`() = runTest {
+        val backend = FakeClipboardBackend()
+        val manager = DefaultSecureClipboardManager(backend, testDispatchers(StandardTestDispatcher(testScheduler)))
+        manager.copySensitive("Contraseña", "Prueba")
+        backend.canRead = false
+        manager.clearClipboard()
+        assertEquals("Prueba", backend.currentText)
+
+        backend.canRead = true
+        manager.clearPendingSensitiveClip()
+
+        assertNull(backend.currentText)
+        assertEquals(1, backend.clearCount)
     }
 }

@@ -16,14 +16,14 @@ Atalaya ofrece una bóveda de contraseñas **100 % local (offline-first)** con i
 
 - **Cifrado en reposo:** Room + cifrado por campo mediante `AES/GCM/NoPadding`, con clave de datos (`DEK`) protegida por `PBKDF2WithHmacSHA256` (contraseña maestra) y Android Keystore.
 - **Biometría real:** Desbloqueo con `BiometricPrompt` ligado a una clave hardware del Keystore mediante `CryptoObject`.
-- **Protección de sesión y pantalla:** `FLAG_SECURE`, limpieza de claves en memoria al bloquear, `allowBackup="false"`, portapapeles sensible con borrado automático a los 30 s.
-- **Sensores físicos reactivos (`callbackFlow`):** Bloqueo inmediato al agitar el dispositivo (acelerómetro) o al ponerlo boca abajo / guardarlo en el bolsillo (proximidad/orientación), con degradación elegante si falta algún sensor.
+- **Protección de sesión y pantalla:** `FLAG_SECURE`, limpieza de la clave de sesión al bloquear, `allowBackup="false"` y borrado del portapapeles sensible programado a los 30 s.
+- **Sensores y autobloqueo:** Bloqueo al pasar a segundo plano, tras un periodo de inactividad o al detectar un gesto habilitado en Ajustes. El acelerómetro detecta el agitado y la posición boca abajo. El sensor de proximidad detecta que el teléfono está cubierto. Cada opción indica si falta el sensor correspondiente.
 - **Generador de contraseñas:** Consola sin conexión con longitud de 10 a 64 caracteres, selección de conjuntos y estimación de entropía y fortaleza. Permite copiar de forma segura o rellenar el campo de contraseña al crear o editar una credencial.
 - **Auditoría de filtraciones (HIBP):** Consulta bajo demanda mediante *k-anonymity* (solo se envían los 5 primeros caracteres del hash SHA-1).
 - **Copia de seguridad cifrada:** Exportación e importación mediante Storage Access Framework (SAF).
 - **Accesibilidad:** Contraste WCAG AA, áreas táctiles ≥ 48 dp, texto escalable (`sp`), etiquetas limpias para TalkBack y respeto al ajuste de animaciones reducidas.
 
-> **Estado actual:** Paso 5 completado (CRUD completo de credenciales cifradas, lista con búsqueda/filtros por categoría y portapapeles seguro con borrado automático a los 30 s). Las capturas de pantalla se añadirán al completar el resto de pantallas funcionales.
+> **Estado actual:** Implementación hasta el paso 7, con CRUD cifrado, generador y autobloqueo configurable. La validación de los gestos en un dispositivo físico se registra en [Pruebas](docs/pruebas.md).
 
 ---
 
@@ -38,6 +38,7 @@ Atalaya ofrece una bóveda de contraseñas **100 % local (offline-first)** con i
 | Navigation Compose | `2.10.2` | Navegación entre pantallas |
 | Dagger Hilt + KSP | `2.60.1` / `2.3.12` | Inyección de dependencias |
 | Room | `2.8.5` | Persistencia SQLite local |
+| AndroidX DataStore Preferences | `1.3.0` | Preferencias locales de autobloqueo |
 | AndroidX Biometric | `1.1.0` | Autenticación biométrica ligada a Android Keystore (`CryptoObject`) |
 | AndroidX Lifecycle | `2.11.1` | ViewModels y observabilidad de ciclo de vida |
 | Kotlinx Coroutines | `1.11.0` | Asincronía y `Flow` |
@@ -51,8 +52,8 @@ La aplicación sigue **MVVM + Clean Architecture por capas** en un único módul
 
 - `ui/`: Pantallas Compose, componentes reutilizables retro (`RetroButton`, `RetroTextField`, `RetroCard`, `RetroTopBar`), tema Material 3 (`ui/theme`), navegación y `ViewModels` exponiendo `StateFlow<UiState>`.
 - `domain/`: Modelos de dominio, interfaces de repositorio y casos de uso en Kotlin puro.
-- `data/`: Persistencia local (Room, DataStore), cliente de red (HIBP) y gestor de copias cifradas (SAF).
-- `core/`: Cifrado, Keystore, biometría, sensores (`callbackFlow`), portapapeles seguro y `DispatcherProvider` inyectable.
+- `data/`: Persistencia local (Room, DataStore), sensores (`callbackFlow`), cliente de red (HIBP) y gestor de copias cifradas (SAF).
+- `core/`: Cifrado, Keystore, biometría, portapapeles seguro y `DispatcherProvider` inyectable.
 - `di/`: Módulos de Hilt.
 
 Más detalle sobre requisitos, decisiones técnicas y trazabilidad en [`docs/`](docs/):

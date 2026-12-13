@@ -15,15 +15,31 @@ class VaultSessionManager @Inject constructor() {
 
     private val lockObj = Any()
     private var activeDek: ByteArray? = null
+    private var lockGeneration = 0L
+    private var unlockAllowed = true
 
     private val _isUnlocked = MutableStateFlow(false)
     val isUnlocked: StateFlow<Boolean> = _isUnlocked.asStateFlow()
 
-    fun unlock(dek: ByteArray) {
+    /** Identifica el intento para impedir que termine después de un bloqueo. */
+    fun beginUnlock(): Long? = synchronized(lockObj) {
+        lockGeneration.takeIf { unlockAllowed }
+    }
+
+    fun setUnlockAllowed(allowed: Boolean) {
+        synchronized(lockObj) {
+            unlockAllowed = allowed
+        }
+    }
+
+    fun unlock(dek: ByteArray, attempt: Long? = beginUnlock()) {
         require(dek.size == DEK_SIZE_BYTES) {
             "La DEK debe tener exactamente $DEK_SIZE_BYTES bytes"
         }
         synchronized(lockObj) {
+            if (!unlockAllowed || attempt != lockGeneration) {
+                throw CryptoException.VaultLockedException()
+            }
             activeDek?.fill(0)
             activeDek = dek.copyOf()
             _isUnlocked.value = true
@@ -44,6 +60,7 @@ class VaultSessionManager @Inject constructor() {
 
     fun lock() {
         synchronized(lockObj) {
+            lockGeneration++
             activeDek?.fill(0)
             activeDek = null
             _isUnlocked.value = false

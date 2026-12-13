@@ -17,6 +17,7 @@ sealed interface UnlockResult {
     data object Success : UnlockResult
     data object InvalidPassword : UnlockResult
     data object VaultNotInitialized : UnlockResult
+    data object Interrupted : UnlockResult
     data class CorruptedVault(val cause: Throwable? = null) : UnlockResult
 }
 
@@ -32,65 +33,70 @@ class UnlockVaultWithPasswordUseCase @Inject constructor(
     private val dispatchers: DispatcherProvider
 ) {
 
-    suspend operator fun invoke(password: CharArray): UnlockResult = withContext(dispatchers.default) {
-        var kek: ByteArray? = null
-        var dek: ByteArray? = null
-        try {
-            if (password.isEmpty()) {
-                return@withContext UnlockResult.InvalidPassword
-            }
+    suspend operator fun invoke(password: CharArray): UnlockResult {
+        val unlockAttempt = vaultSessionManager.beginUnlock()
+        return withContext(dispatchers.default) {
+            var kek: ByteArray? = null
+            var dek: ByteArray? = null
+            try {
+                if (password.isEmpty()) {
+                    return@withContext UnlockResult.InvalidPassword
+                }
 
-            val metadata = vaultMetaRepository.getMetadata()
-                ?: return@withContext UnlockResult.VaultNotInitialized
+                val metadata = vaultMetaRepository.getMetadata()
+                    ?: return@withContext UnlockResult.VaultNotInitialized
 
-            val salt = try {
-                Base64.getDecoder().decode(metadata.saltBase64)
-            } catch (e: IllegalArgumentException) {
-                return@withContext UnlockResult.CorruptedVault(e)
-            }
+                val salt = try {
+                    Base64.getDecoder().decode(metadata.saltBase64)
+                } catch (e: IllegalArgumentException) {
+                    return@withContext UnlockResult.CorruptedVault(e)
+                }
 
-            if (salt.size < KeyDerivation.MIN_SALT_SIZE ||
-                metadata.kdfIterations < KeyDerivation.MIN_ITERATIONS
-            ) {
-                return@withContext UnlockResult.CorruptedVault()
-            }
+                if (salt.size < KeyDerivation.MIN_SALT_SIZE ||
+                    metadata.kdfIterations < KeyDerivation.MIN_ITERATIONS
+                ) {
+                    return@withContext UnlockResult.CorruptedVault()
+                }
 
-            val wrappedPayload = try {
-                EncryptedPayload.fromStorageString(metadata.masterWrappedDek)
+                val wrappedPayload = try {
+                    EncryptedPayload.fromStorageString(metadata.masterWrappedDek)
+                } catch (e: CryptoException.CryptoOperationException) {
+                    return@withContext UnlockResult.CorruptedVault(e)
+                }
+
+                val derivedKek = keyDerivation.deriveKey(
+                    password = password,
+                    salt = salt,
+                    iterations = metadata.kdfIterations
+                )
+                kek = derivedKek
+
+                val decryptedDek = aesGcmCipher.decrypt(
+                    payload = wrappedPayload,
+                    key = derivedKek,
+                    associatedData = MASTER_WRAP_AAD
+                )
+                dek = decryptedDek
+
+                vaultSessionManager.unlock(decryptedDek, unlockAttempt)
+                UnlockResult.Success
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: CryptoException.VaultLockedException) {
+                UnlockResult.Interrupted
+            } catch (_: CryptoException.AuthenticationFailedException) {
+                UnlockResult.InvalidPassword
             } catch (e: CryptoException.CryptoOperationException) {
-                return@withContext UnlockResult.CorruptedVault(e)
+                UnlockResult.CorruptedVault(e)
+            } catch (e: IllegalArgumentException) {
+                UnlockResult.CorruptedVault(e)
+            } catch (e: Exception) {
+                UnlockResult.CorruptedVault(e)
+            } finally {
+                password.fill('\u0000')
+                kek?.fill(0)
+                dek?.fill(0)
             }
-
-            val derivedKek = keyDerivation.deriveKey(
-                password = password,
-                salt = salt,
-                iterations = metadata.kdfIterations
-            )
-            kek = derivedKek
-
-            val decryptedDek = aesGcmCipher.decrypt(
-                payload = wrappedPayload,
-                key = derivedKek,
-                associatedData = MASTER_WRAP_AAD
-            )
-            dek = decryptedDek
-
-            vaultSessionManager.unlock(decryptedDek)
-            UnlockResult.Success
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (_: CryptoException.AuthenticationFailedException) {
-            UnlockResult.InvalidPassword
-        } catch (e: CryptoException.CryptoOperationException) {
-            UnlockResult.CorruptedVault(e)
-        } catch (e: IllegalArgumentException) {
-            UnlockResult.CorruptedVault(e)
-        } catch (e: Exception) {
-            UnlockResult.CorruptedVault(e)
-        } finally {
-            password.fill('\u0000')
-            kek?.fill(0)
-            dek?.fill(0)
         }
     }
 }

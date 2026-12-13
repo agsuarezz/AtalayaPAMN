@@ -179,6 +179,10 @@ class AuthViewModel @Inject constructor(
             }
 
             val createResult = createMasterPasswordUseCase(passwordChars)
+            if (createResult.exceptionOrNull() is CryptoException.VaultLockedException) {
+                loadInitialState()
+                return@launch
+            }
             if (createResult.isFailure) {
                 updateSuccessState {
                     it.copy(
@@ -263,6 +267,7 @@ class AuthViewModel @Inject constructor(
             }
 
             when (unlockVaultWithPasswordUseCase(passwordChars)) {
+                UnlockResult.Interrupted -> loadInitialState()
                 UnlockResult.Success -> {
                     updateSuccessState {
                         it.copy(
@@ -404,6 +409,7 @@ class AuthViewModel @Inject constructor(
                 }
             } else {
                 when (unlockVaultWithBiometricsUseCase(authenticatedCipher)) {
+                    UnlockResult.Interrupted -> loadInitialState()
                     UnlockResult.Success -> {
                         updateSuccessState {
                             it.copy(

@@ -10,25 +10,25 @@ Repositorio oficial: https://github.com/agsuarezz/AtalayaPAMN.git
 
 ## Contribuciones y seguimiento en GitHub
 
-- **Álvaro García Suárez:** configuración inicial de Gradle, tema y CI, capa criptográfica y Keystore, persistencia Room, autenticación, CRUD, ajustes con HIBP y copias cifradas, pulido de accesibilidad y documentación. Figura como coautor de los cambios del generador y de los sensores.
-- **Marcos González Gómez:** implementación del generador de contraseñas y del autobloqueo por sensores. Figura como coautor de los cambios de persistencia, CRUD, ajustes con HIBP y copias cifradas, accesibilidad y documentación.
+Álvaro preparó la configuración inicial de Gradle, el tema de Compose y la integración continua en el [commit inicial de la aplicación](https://github.com/agsuarezz/AtalayaPAMN/commit/d84625d). La tabla recoge las aportaciones posteriores de Álvaro y Marcos. La autoría y la coautoría se toman de los commits de cada PR.
+
+| PR | Rama | Aportación | Álvaro | Marcos |
+| :--- | :--- | :--- | :--- | :--- |
+| [#1](https://github.com/agsuarezz/AtalayaPAMN/pull/1) | `feature/crypto-keystore` | PBKDF2, AES-GCM, Android Keystore y gestión de la clave de sesión. | Autor | — |
+| [#2](https://github.com/agsuarezz/AtalayaPAMN/pull/2) | `feature/room-repository` | Modelo de dominio, Room y repositorios cifrados. | Autor | Coautor |
+| [#3](https://github.com/agsuarezz/AtalayaPAMN/pull/3) | `feature/master-password-biometrics` | Alta de contraseña maestra y desbloqueo biométrico. | Autor | — |
+| [#4](https://github.com/agsuarezz/AtalayaPAMN/pull/4) | `feature/vault-crud` | Gestión de credenciales, búsqueda, filtros y portapapeles sensible. | Autor | Coautor |
+| [#5](https://github.com/agsuarezz/AtalayaPAMN/pull/5) | `feature/password-generator` | Generador de contraseñas y aplicación al formulario. | Coautor | Autor |
+| [#6](https://github.com/agsuarezz/AtalayaPAMN/pull/6) | `feature/sensor-autolock` | Bloqueo por sensores y preferencias de autobloqueo. | Coautor | Autor |
+| [#7](https://github.com/agsuarezz/AtalayaPAMN/pull/7) | `feature/settings-hibp-backup` | Ajustes, comprobación HIBP, cambio de maestra y copia cifrada. | Autor | Coautor |
+| [#8](https://github.com/agsuarezz/AtalayaPAMN/pull/8) | `feature/ui-accessibility-polish` | Contraste, TalkBack y pruebas del recorrido completo. | Autor | Coautor |
+| [#9](https://github.com/agsuarezz/AtalayaPAMN/pull/9) | `docs/memoria` | Redacción de la memoria técnica y primera versión del PDF. | Autor | Coautor |
+| [#10](https://github.com/agsuarezz/AtalayaPAMN/pull/10) | `docs/memoria` | Capturas de la aplicación, actualización del README y anonimato del PDF. | Autor | Coautor |
+| [#11](https://github.com/agsuarezz/AtalayaPAMN/pull/11) | `docs/memoria-entrega` | Revisión final de la memoria, boceto inicial, documentación de pruebas y trazabilidad en el README. | Coautor | Autor |
 
 El grupo organizó el trabajo en análisis y diseño, implementación, pruebas y preparación de la entrega. El seguimiento se llevó con un *backlog* documentado, ramas por tarea, commits descriptivos y PR. Los identificadores de tareas que aparecen en algunos commits corresponden al *backlog*.
 
-| PR | Rama | Cambio integrado |
-| :--- | :--- | :--- |
-| [#1](https://github.com/agsuarezz/AtalayaPAMN/pull/1) | `feature/crypto-keystore` | PBKDF2, AES-GCM, Android Keystore y gestión de la clave de sesión. |
-| [#2](https://github.com/agsuarezz/AtalayaPAMN/pull/2) | `feature/room-repository` | Modelo de dominio, Room y repositorios cifrados. |
-| [#3](https://github.com/agsuarezz/AtalayaPAMN/pull/3) | `feature/master-password-biometrics` | Alta de contraseña maestra y desbloqueo biométrico. |
-| [#4](https://github.com/agsuarezz/AtalayaPAMN/pull/4) | `feature/vault-crud` | Gestión de credenciales, búsqueda, filtros y portapapeles sensible. |
-| [#5](https://github.com/agsuarezz/AtalayaPAMN/pull/5) | `feature/password-generator` | Generador de contraseñas y aplicación al formulario. |
-| [#6](https://github.com/agsuarezz/AtalayaPAMN/pull/6) | `feature/sensor-autolock` | Bloqueo por sensores y preferencias de autobloqueo. |
-| [#7](https://github.com/agsuarezz/AtalayaPAMN/pull/7) | `feature/settings-hibp-backup` | Ajustes, comprobación HIBP, cambio de maestra y copia cifrada. |
-| [#8](https://github.com/agsuarezz/AtalayaPAMN/pull/8) | `feature/ui-accessibility-polish` | Contraste, TalkBack y pruebas del recorrido completo. |
-| [#9](https://github.com/agsuarezz/AtalayaPAMN/pull/9) | `docs/memoria` | Redacción de la memoria técnica y primera versión del PDF. |
-| [#10](https://github.com/agsuarezz/AtalayaPAMN/pull/10) | `docs/memoria` | Capturas de la aplicación y revisión del anonimato del PDF. |
-
-Cada PR permite consultar la revisión y los commits que se integraron. El [historial de la rama principal](https://github.com/agsuarezz/AtalayaPAMN/commits/main/) permite verificar las autorías y coautorías. El [workflow de Android CI](.github/workflows/android-ci.yml) ejecuta las pruebas unitarias y compila el APK de depuración.
+Cada PR permite consultar los commits y las revisiones registradas. El [workflow de Android CI](.github/workflows/android-ci.yml) ejecuta las pruebas unitarias y compila el APK de depuración.
 
 ---
 

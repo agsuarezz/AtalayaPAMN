@@ -44,7 +44,11 @@ Cualquier transición de `isUnlocked` a `false` (bloqueo manual, `onStop`, inact
 
 ## 3.4 Prototipo inicial frente a resultado final y accesibilidad
 
-Durante el análisis inicial se planteó emplear una tipografía estilo CRT pixelada (como *VT323*) y animaciones continuas de cursor/escaneo. En la revisión de accesibilidad (ADR-002) se descartó *VT323* en favor de **JetBrains Mono**, que conserva el carácter técnico monoespaciado manteniendo legibilidad nítida cuando el usuario activa texto grande en Android. Asimismo:
+El grupo partió de una interfaz de terminal para el acceso, la consulta de la bóveda y la edición de credenciales. El siguiente boceto reconstruye el planteamiento inicial a partir de las decisiones registradas en el ADR-002. Representa la jerarquía de controles y el efecto CRT que el grupo valoró durante el análisis.
+
+![Reconstrucción del boceto inicial con tres pantallas de terminal: acceso con contraseña maestra, lista de credenciales y edición.](prototipo-inicial.png)
+
+Las capturas del apartado 3.5 permiten comparar esas tres pantallas con la aplicación final. El grupo conservó el fondo oscuro, el verde fósforo, los bordes rectos y el recorrido entre acceso, bóveda y formulario. En la revisión de accesibilidad sustituyó la tipografía pixelada prevista, como *VT323*, por **JetBrains Mono** para mejorar la legibilidad con texto grande. Las líneas de escaneo quedaron como opción desactivada por defecto y se omiten cuando Android tiene las animaciones reducidas.
 
 - **Contraste WCAG AA verificado automáticamente:** [`WcagContrastTest`](../../app/src/test/java/es/ulpgc/pamn/atalaya/ui/theme/WcagContrastTest.kt) valida matemáticamente los 15 pares texto/fondo de la paleta, lo que llevó a subir la opacidad del texto deshabilitado de `0.6f` a `0.85f` en `RetroButton` para superar el umbral `4,5:1`.
 - **Teclado y fuentes grandes:** todas las pantallas principales emplean `verticalScroll(rememberScrollState())` e `imePadding()` para evitar recortes al ampliar el tamaño de fuente o abrir el teclado.

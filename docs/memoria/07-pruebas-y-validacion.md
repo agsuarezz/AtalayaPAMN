@@ -21,12 +21,14 @@ Con `connectedDebugAndroidTest` en emulador Android 15 (API 35, `x86_64`) se eje
 
 ## 7.3 Validación en dispositivo físico (Samsung Galaxy A55 — Android 15)
 
-| ID | Área probada | Acción ejecutada en `SM-A556B` | Resultado obtenido (13/12/2026) |
-| :--- | :--- | :--- | :--- |
-| **PT-01** | Keystore + Biometría | Alta, desbloqueo con huella y eliminación de 1 de 3 huellas (con app cerrada vs en segundo plano). | Desbloqueo correcto; al borrar huella con app en segundo plano impidió el acceso biométrico. Al cerrar completamente y dejar 2 de 3 huellas válidas, Android Keystore mantuvo la clave porque `setInvalidatedByBiometricEnrollment(true)` invalida al *añadir* nuevas huellas, no al borrar dejando otras válidas. |
-| **PT-02** | Sensores físicos | Activar y probar agitado, boca abajo y proximidad; repetir con los gestos desactivados en Ajustes. | Los tres sensores bloquearon la bóveda inmediatamente al activarse y dejaron de bloquear al desactivarlos. |
-| **PT-03** | Accesibilidad TalkBack | Activar TalkBack en el terminal y recorrer pantallas principales y sistema. | Lectura limpia sin deletrear adornos (`>`, `[ ]`, `[OK]`), máscara anunciada como «Contraseña oculta» y control correcto con animaciones reducidas. |
-| **PT-04** | Recorrido E2E y fugas | Alta maestra, CRUD, copia 30 s, intento de captura/`Recientes`, HIBP (Wi-Fi y Modo avión), cambio maestra, export/import SAF y CRT. | Todo el flujo funcionó correctamente: captura bloqueada, miniatura oculta en recientes, limpieza a 30 s, aviso HIBP offline/comprometida y restauración íntegra vía SAF. |
+El grupo registró los siguientes resultados el 13/12/2026 en el modelo `SM-A556B`.
+
+| Caso | Condición inicial | Acción ejecutada | Resultado esperado | Resultado obtenido |
+| :--- | :--- | :--- | :--- | :--- |
+| **PT-01. Biometría** | Tres huellas registradas en Android y biometría habilitada en la bóveda tras el alta. | Desbloquear con huella. Comparar el siguiente acceso tras borrar una huella con la app en segundo plano y con la app cerrada. | Una huella válida permite el desbloqueo. Si el acceso biométrico falla, la bóveda permanece bloqueada y ofrece el acceso con la contraseña maestra. | El desbloqueo inicial funcionó. Con la app en segundo plano, el acceso biométrico se bloqueó al borrar una huella. Tras cerrar la app y conservar dos huellas válidas, el acceso siguió disponible. |
+| **PT-02. Sensores** | Bóveda desbloqueada y gestos activados en Ajustes. | Agitar, poner el teléfono boca abajo y cubrir el sensor de proximidad. Repetir con los gestos desactivados. | Cada gesto bloquea la bóveda si está habilitado. Con los gestos desactivados la bóveda sigue abierta. | El bloqueo se produjo con los tres gestos habilitados. Al desactivarlos dejaron de provocar el bloqueo. |
+| **PT-03. TalkBack** | TalkBack activo en Android 15. | Recorrer las pantallas principales, los campos de contraseña y los diálogos del sistema. Probar también con animaciones reducidas. | Las etiquetas, alertas y estados de campos se anuncian con claridad. Los adornos quedan excluidos de la lectura. | TalkBack omitió los adornos y anunció «Contraseña oculta». Los controles siguieron funcionando con animaciones reducidas. |
+| **PT-04. Recorrido completo** | Instalación de demostración, credenciales ficticias y selector de documentos disponible. | Dar de alta la bóveda, crear, editar y borrar datos, copiar una contraseña, probar capturas y Recientes, consultar HIBP con y sin Wi-Fi, cambiar la maestra y exportar e importar una copia. | La bóveda permite el CRUD. El portapapeles se limpia a los 30 s. Android oculta el contenido privado. HIBP informa del resultado o de la falta de conexión y la copia restaura los datos guardados. | El flujo se completó. La captura se bloqueó, la miniatura quedó oculta y el portapapeles se limpió a los 30 s. HIBP mostró el aviso correspondiente en ambos escenarios y la copia se restauró mediante SAF. |
 
 ## 7.4 Errores detectados y correcciones relevantes
 

@@ -49,3 +49,19 @@ Durante el análisis inicial se planteó emplear una tipografía estilo CRT pixe
 - **Contraste WCAG AA verificado automáticamente:** [`WcagContrastTest`](../../app/src/test/java/es/ulpgc/pamn/atalaya/ui/theme/WcagContrastTest.kt) valida matemáticamente los 15 pares texto/fondo de la paleta, lo que llevó a subir la opacidad del texto deshabilitado de `0.6f` a `0.85f` en `RetroButton` para superar el umbral `4,5:1`.
 - **Teclado y fuentes grandes:** todas las pantallas principales emplean `verticalScroll(rememberScrollState())` e `imePadding()` para evitar recortes al ampliar el tamaño de fuente o abrir el teclado.
 - **Validación física con TalkBack (`SM-A556B`):** se comprobó la lectura limpia de botones, alertas y de la máscara de contraseña (*«Contraseña oculta»* en lugar de leer doce símbolos de viñeta).
+
+## 3.5 Capturas reales de la aplicación
+
+Las siguientes capturas se obtuvieron ejecutando la aplicación sobre emulador Android con datos ficticios de demostración (`FLAG_SECURE` desactivado únicamente de forma temporal en local para documentación):
+
+| Arranque (`BootScreen`) | Alta de contraseña maestra | Desbloqueo de bóveda |
+| :---: | :---: | :---: |
+| ![Arranque de Atalaya](../capturas/01-boot.png) | ![Alta de contraseña maestra](../capturas/02-setup.png) | ![Acceso a bóveda](../capturas/08-unlock.png) |
+
+| Bóveda local y filtros | Detalle de credencial | Formulario de credencial |
+| :---: | :---: | :---: |
+| ![Lista de bóveda](../capturas/03-boveda-lista.png) | ![Detalle de credencial](../capturas/04-detalle-credencial.png) | ![Nueva credencial](../capturas/05-nueva-credencial.png) |
+
+| Generador (entropía 122 bits) | Ajustes: biometría y sensores | Ajustes: CRT y backup SAF |
+| :---: | :---: | :---: |
+| ![Generador de claves](../capturas/06-generador.png) | ![Ajustes de seguridad](../capturas/07-ajustes.png) | ![Copia cifrada y CRT](../capturas/07b-ajustes-backup.png) |

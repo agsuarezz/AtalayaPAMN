@@ -2,10 +2,10 @@
 
 ## 8.1 Organización del equipo y reparto equilibrado
 
-El desarrollo se llevó a cabo por un equipo de **2 personas** (**Integrante A — `agsuarezz`** e **Integrante B — `mgz00`**) con el objetivo explícito de que ambos participantes trabajaran tanto en capas de **seguridad y datos** como en **interfaz y capacidades nativas**, garantizando la capacidad de defender todo el proyecto:
+El desarrollo se llevó a cabo por un equipo de **2 personas** (**Integrante A** e **Integrante B**) con el objetivo explícito de que ambos participantes trabajaran tanto en capas de **seguridad y datos** como en **interfaz y capacidades nativas**, garantizando la capacidad de defender todo el proyecto:
 
-- **Integrante A (`agsuarezz`):** esqueleto CI y plantillas `.github/`, capa criptográfica y Keystore (`core/security`), alta de contraseña maestra y desbloqueo biométrico (`AuthScreen` / casos de uso), HIBP y copia cifrada SAF, pulido de accesibilidad WCAG/TalkBack y documentación continua.
-- **Integrante B (`mgz00`):** revisión cruzada de Pull Requests, coautoría en diseño de persistencia Room cifrada, CRUD de credenciales y portapapeles a 30 s, generador de contraseñas, integración de sensores `callbackFlow` + DataStore + autobloqueo global, y validación conjunta.
+- **Integrante A:** esqueleto CI y plantillas `.github/`, capa criptográfica y Keystore (`core/security`), alta de contraseña maestra y desbloqueo biométrico (`AuthScreen` / casos de uso), HIBP y copia cifrada SAF, pulido de accesibilidad WCAG/TalkBack y documentación continua.
+- **Integrante B:** revisión cruzada de Pull Requests, coautoría en diseño de persistencia Room cifrada, CRUD de credenciales y portapapeles a 30 s, generador de contraseñas, integración de sensores `callbackFlow` + DataStore + autobloqueo global, y validación conjunta.
 
 ## 8.2 Etapas e hitos seguidos
 

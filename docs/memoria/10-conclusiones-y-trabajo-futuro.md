@@ -6,7 +6,7 @@ Atalaya cumple íntegramente los objetivos planteados al inicio del proyecto y l
 
 - **Recorrido completo operativo y *offline-first*:** desde la secuencia inicial de arranque y alta de contraseña maestra hasta la gestión diaria de credenciales, generación de claves fuertes, auditoría opcional HIBP y copia de seguridad cifrada sin dependencia de servidores.
 - **Seguridad nativa y física integrada:** combina `PBKDF2WithHmacSHA256`, `AES/GCM/NoPadding` con AAD por columna, `BiometricPrompt.CryptoObject` sobre `AndroidKeyStore`, `FLAG_SECURE`, portapapeles sensible a 30 s, limpieza de `DEK` al bloquear y sensores físicos (`callbackFlow`).
-- **Calidad técnica y accesibilidad verificadas:** 115 pruebas unitarias en 34 suites con 0 fallos ni warnings Kotlin, integración continua en GitHub Actions, validación matemática de contraste WCAG AA y pruebas en dispositivo físico Android 15 (incluyendo TalkBack).
+- **Calidad técnica y accesibilidad verificadas:** 115 pruebas unitarias en 34 suites con 0 fallos ni avisos de Kotlin, integración continua, validación matemática de contraste WCAG AA y pruebas en dispositivo físico Android 15, incluido TalkBack.
 
 ## 10.2 Dificultades encontradas y aprendizajes
 

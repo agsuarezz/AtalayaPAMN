@@ -37,7 +37,7 @@ El análisis completo de requisitos se ha mantenido como documento vivo en [`doc
 | **RNF-02** | Prevención de fugas | `FLAG_SECURE`, `android:allowBackup="false"`, `dataExtractionRules` excluyendo BD y preferencias, `usesCleartextTraffic="false"` y cero logs con secretos. |
 | **RNF-03** | *Offline-first* | Funcionamiento íntegro sin red salvo consulta explícita a HIBP (`RF-12`). |
 | **RNF-04** | Compatibilidad | `minSdk = 26`, `targetSdk = 37`, validado en dispositivo físico Android 15 (`API 35`) y emuladores. |
-| **RNF-05** | Arquitectura y calidad | MVVM por capas, Hilt, Corrutinas + `Flow`, `DispatcherProvider` inyectable y CI en GitHub Actions con tests automatizados. |
+| **RNF-05** | Arquitectura y calidad | MVVM por capas, Hilt, corrutinas con `Flow`, `DispatcherProvider` inyectable e integración continua con pruebas automatizadas. |
 | **RNF-06** | Accesibilidad | Contraste WCAG AA (≥ 4,5:1), controles ≥ 48 dp, texto en `sp`, etiquetas TalkBack limpias y respeto a animaciones reducidas. |
 | **RNF-07** | Rendimiento | KDF, criptografía, BD, DataStore y red ejecutados fuera del hilo principal (`Dispatchers.Default` / `Dispatchers.IO`). |
 | **RNF-08** | Idioma y mantenibilidad | Interfaz y documentación en español; todos los literales externalizados en `strings.xml`. |

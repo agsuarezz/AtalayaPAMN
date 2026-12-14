@@ -1,6 +1,6 @@
 # 7. Pruebas y validación
 
-La estrategia de verificación combina **pruebas unitarias deterministas en JVM** (ejecutadas también en GitHub Actions), **pruebas instrumentadas en emulador Android 15** y **validación manual completa en dispositivo físico** (`Samsung Galaxy A55`, modelo `SM-A556B`, Android 15). El registro detallado se mantiene en [`docs/pruebas.md`](../pruebas.md).
+La estrategia de verificación combina **pruebas unitarias deterministas en JVM** (ejecutadas también en integración continua), **pruebas instrumentadas en emulador Android 15** y **validación manual completa en dispositivo físico** (`Samsung Galaxy A55`, modelo `SM-A556B`, Android 15). El registro detallado se mantiene en `docs/pruebas.md`.
 
 ## 7.1 Pruebas unitarias automatizadas (JVM)
 

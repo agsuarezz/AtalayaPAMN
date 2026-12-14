@@ -20,7 +20,7 @@ Atalaya está orientada a:
 2. **Integración real de capacidades nativas Android:** emplear biometría fuerte (`BIOMETRIC_STRONG`) mediante `BiometricPrompt.CryptoObject` y exponer acelerómetro y sensor de proximidad como flujos reactivos (`callbackFlow`) con degradación elegante si falta algún sensor.
 3. **Arquitectura limpia y verificable:** estructurar la aplicación bajo MVVM por capas (`ui`, `domain`, `data`, `core`), con inyección de dependencias mediante Hilt, corrutinas con dispatchers inyectables y pruebas automatizadas de unidad e interfaz.
 4. **Identidad visual coherente y accesible:** implementar un tema retro de consola/terminal de los años 90 en Material 3 con la tipografía monoespaciada **JetBrains Mono**, respetando estrictamente contraste WCAG AA (≥ 4,5:1), tamaños táctiles ≥ 48 dp, texto escalable (`sp`), TalkBack y reducción de animaciones.
-5. **Trazabilidad y proceso en equipo:** desarrollar incrementalmente mediante ramas, Pull Requests revisadas e integración continua (GitHub Actions).
+5. **Trazabilidad y proceso en equipo:** desarrollar por incrementos verificables mediante ramas, revisión de cambios e integración continua.
 
 ## 1.4 Alcance y funcionalidades principales
 

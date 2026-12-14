@@ -56,7 +56,7 @@ Las capturas del apartado 3.5 permiten comparar esas tres pantallas con la aplic
 
 ## 3.5 Capturas reales de la aplicación
 
-Las siguientes capturas se obtuvieron ejecutando la aplicación sobre emulador Android con datos ficticios de demostración (`FLAG_SECURE` desactivado únicamente de forma temporal en local para documentación):
+Las capturas muestran las pantallas de Atalaya en un emulador Android con datos ficticios. Las tres vistas de gestión de credenciales se obtuvieron con los componentes de interfaz de la aplicación en un escenario local de pruebas.
 
 | Arranque (`BootScreen`) | Alta de contraseña maestra | Desbloqueo de bóveda |
 | :---: | :---: | :---: |
@@ -64,7 +64,7 @@ Las siguientes capturas se obtuvieron ejecutando la aplicación sobre emulador A
 
 | Bóveda local y filtros | Detalle de credencial | Formulario de credencial |
 | :---: | :---: | :---: |
-| ![Lista de bóveda](../capturas/03-boveda-lista.png) | ![Detalle de credencial](../capturas/04-detalle-credencial.png) | ![Nueva credencial](../capturas/05-nueva-credencial.png) |
+| ![Lista de bóveda](capturas/03-boveda-lista.png) | ![Detalle de credencial](capturas/04-detalle-credencial.png) | ![Nueva credencial](capturas/05-nueva-credencial.png) |
 
 | Generador (entropía 122 bits) | Ajustes: biometría y sensores | Ajustes: CRT y backup SAF |
 | :---: | :---: | :---: |

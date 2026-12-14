@@ -17,4 +17,4 @@ Relación de documentación oficial, estándares de seguridad y accesibilidad, y
 13. **NIST SP 800-38D — Galois/Counter Mode (GCM) y uso de IV único:** https://csrc.nist.gov/publications/detail/sp/800-38d/final
 14. **Have I Been Pwned — Pwned Passwords API v3 (*k-anonymity* y `Add-Padding`):** https://haveibeenpwned.com/API/v3#PwnedPasswords
 15. **W3C — Web Content Accessibility Guidelines (WCAG) 2.1 (Criterio 1.4.3 Contraste mínimo 4,5:1):** https://www.w3.org/TR/WCAG21/#contrast-minimum
-16. **JetBrains Mono — Tipografía monoespaciada (Licencia SIL Open Font License 1.1):** https://github.com/JetBrains/JetBrainsMono
+16. **JetBrains Mono — Tipografía monoespaciada (Licencia SIL Open Font License 1.1):** https://www.jetbrains.com/lp/mono/
